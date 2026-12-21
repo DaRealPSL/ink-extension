@@ -200,11 +200,11 @@ Ink is intended to evolve into a comprehensive comment management toolkit.
 - [x] Introduce workspace-wide scanning.
 
 ### Interface & Navigation
-- [ ] Implement the Comment Explorer.
-- [ ] Organize comments by file and category.
-- [ ] Add comment navigation.
-- [ ] Implement category filtering.
-- [ ] Introduce workspace statistics.
+- [x] Implement the Comment Explorer.
+- [x] Organize comments by file and category.
+- [x] Add comment navigation.
+- [x] Implement category filtering.
+- [x] Introduce workspace statistics.
 
 ### Visual Enhancements
 - [ ] Implement configurable comment highlighting.

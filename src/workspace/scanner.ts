@@ -8,7 +8,7 @@
 
 import * as vscode from 'vscode';
 import { analyzeText } from '../core/analyzer';
-import { Categorizer } from '../core/categories';
+import { Annotation, Categorizer } from '../core/categories';
 import { CommentIndex } from '../core/commentIndex';
 import { GlobSet } from '../core/glob';
 import { LanguageSyntax, getLanguageById, getLanguageForPath, supportedExtensions } from '../core/languages';
@@ -41,6 +41,13 @@ export class WorkspaceScanner implements vscode.Disposable {
   private readonly pending = new Map<string, ReturnType<typeof setTimeout>>();
   private readonly disposables: vscode.Disposable[] = [];
   private readonly decoder = new TextDecoder('utf-8');
+  private activeScans = 0;
+  private readonly scanningEmitter = new vscode.EventEmitter<boolean>();
+  private readonly configEmitter = new vscode.EventEmitter<InkConfig>();
+  /** Fires `true` when a full scan starts and `false` when the last one ends. */
+  readonly onDidChangeScanning = this.scanningEmitter.event;
+  /** Fires after settings changed and the categories were rebuilt. */
+  readonly onDidChangeConfig = this.configEmitter.event;
 
   constructor(private readonly index: CommentIndex, private readonly log: vscode.LogOutputChannel) {
     this.applyConfig();
@@ -48,6 +55,19 @@ export class WorkspaceScanner implements vscode.Disposable {
 
   get currentConfig(): InkConfig {
     return this.config;
+  }
+
+  get scanning(): boolean {
+    return this.activeScans > 0;
+  }
+
+  /**
+   * Analyzes a document right now, bypassing the index and its debounce.
+   * Returns undefined for unsupported languages.
+   */
+  analyzeDocument(document: vscode.TextDocument): Annotation[] | undefined {
+    const syntax = getLanguageById(document.languageId) ?? getLanguageForPath(document.uri.path);
+    return syntax ? analyzeText(document.getText(), syntax, this.categorizer).annotations : undefined;
   }
 
   /** Starts following document edits, file changes and setting changes. */
@@ -73,8 +93,15 @@ export class WorkspaceScanner implements vscode.Disposable {
       vscode.workspace.onDidCloseTextDocument((document) => this.scheduleUri(document.uri, 0)),
       vscode.workspace.onDidChangeWorkspaceFolders(() => void this.scanWorkspace()),
       vscode.workspace.onDidChangeConfiguration((event) => {
-        if (event.affectsConfiguration('ink') || event.affectsConfiguration('files.exclude')) {
+        const rescan =
+          event.affectsConfiguration('ink.categories') ||
+          event.affectsConfiguration('ink.scan') ||
+          event.affectsConfiguration('files.exclude');
+        if (rescan || event.affectsConfiguration('ink')) {
           this.applyConfig();
+          this.configEmitter.fire(this.config);
+        }
+        if (rescan) {
           void this.scanWorkspace();
         }
       }),
@@ -86,6 +113,19 @@ export class WorkspaceScanner implements vscode.Disposable {
    * one that is still running.
    */
   async scanWorkspace(token?: vscode.CancellationToken): Promise<ScanSummary> {
+    if (this.activeScans++ === 0) {
+      this.scanningEmitter.fire(true);
+    }
+    try {
+      return await this.runScan(token);
+    } finally {
+      if (--this.activeScans === 0) {
+        this.scanningEmitter.fire(false);
+      }
+    }
+  }
+
+  private async runScan(token?: vscode.CancellationToken): Promise<ScanSummary> {
     const generation = ++this.generation;
     const started = Date.now();
     const isCancelled = () => token?.isCancellationRequested === true || generation !== this.generation;
@@ -147,6 +187,8 @@ export class WorkspaceScanner implements vscode.Disposable {
       clearTimeout(timer);
     }
     this.pending.clear();
+    this.scanningEmitter.dispose();
+    this.configEmitter.dispose();
     for (const disposable of this.disposables.splice(0)) {
       disposable.dispose();
     }
