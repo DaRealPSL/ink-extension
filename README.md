@@ -207,10 +207,10 @@ Ink is intended to evolve into a comprehensive comment management toolkit.
 - [x] Introduce workspace statistics.
 
 ### Visual Enhancements
-- [ ] Implement configurable comment highlighting.
-- [ ] Add inline decorations.
-- [ ] Introduce customizable category colors.
-- [ ] Add priority indicators.
+- [x] Implement configurable comment highlighting.
+- [x] Add inline decorations.
+- [x] Introduce customizable category colors.
+- [x] Add priority indicators.
 
 ### Utilities
 - [ ] Implement comment templates.

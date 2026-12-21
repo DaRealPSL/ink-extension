@@ -63,11 +63,15 @@ export class WorkspaceScanner implements vscode.Disposable {
 
   /**
    * Analyzes a document right now, bypassing the index and its debounce.
-   * Returns undefined for unsupported languages.
+   * Returns undefined for unsupported languages and oversized documents.
    */
   analyzeDocument(document: vscode.TextDocument): Annotation[] | undefined {
     const syntax = getLanguageById(document.languageId) ?? getLanguageForPath(document.uri.path);
-    return syntax ? analyzeText(document.getText(), syntax, this.categorizer).annotations : undefined;
+    const text = syntax ? document.getText() : '';
+    if (!syntax || text.length > this.config.scan.maxFileSize) {
+      return undefined;
+    }
+    return analyzeText(text, syntax, this.categorizer).annotations;
   }
 
   /** Starts following document edits, file changes and setting changes. */

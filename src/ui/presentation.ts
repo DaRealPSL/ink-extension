@@ -1,7 +1,7 @@
 /** Shared labels and icons for annotations in the views and pickers. */
 
 import * as vscode from 'vscode';
-import { Annotation } from '../core/categories';
+import { Annotation, Priority } from '../core/categories';
 
 const CATEGORY_ICONS: Record<string, string> = {
   TODO: 'checklist',
@@ -18,6 +18,16 @@ export function categoryIconId(category: string): string {
 
 export function categoryIcon(category: string): vscode.ThemeIcon {
   return new vscode.ThemeIcon(categoryIconId(category));
+}
+
+const PRIORITY_ICONS: Record<Priority, string> = { high: 'arrow-up', medium: 'dash', low: 'arrow-down' };
+
+export function priorityIconId(priority: Priority): string {
+  return PRIORITY_ICONS[priority];
+}
+
+export function priorityLabel(priority: Priority): string {
+  return priority[0].toUpperCase() + priority.slice(1);
 }
 
 /** The annotation's text, or its tag when it has none. */

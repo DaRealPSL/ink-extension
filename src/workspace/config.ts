@@ -2,6 +2,7 @@
 
 import * as vscode from 'vscode';
 import { CategoryDefinition, CustomCategoryInput, resolveCategories } from '../core/categories';
+import { DecorationOptions, IndicatorLevel } from '../core/decorationPlan';
 
 export interface ScanConfig {
   onStartup: boolean;
@@ -16,11 +17,19 @@ export interface NavigationConfig {
   acrossFiles: boolean;
 }
 
+export interface TagStyle {
+  bold: boolean;
+  background: boolean;
+  overviewRuler: boolean;
+}
+
 export interface InkConfig {
   categories: CategoryDefinition[];
   caseSensitive: boolean;
   scan: ScanConfig;
   navigation: NavigationConfig;
+  decorations: DecorationOptions;
+  tagStyle: TagStyle;
 }
 
 export function readConfig(scope?: vscode.ConfigurationScope): InkConfig {
@@ -38,6 +47,7 @@ export function readConfig(scope?: vscode.ConfigurationScope): InkConfig {
     categories: resolveCategories(
       arrayOf<CustomCategoryInput>(ink.get('categories.custom')),
       stringArray(ink.get('categories.disabled')),
+      { priorities: record(ink.get('categories.priorities')), colors: record(ink.get('categories.colors')) },
     ),
     caseSensitive: ink.get<boolean>('categories.caseSensitive') === true,
     scan: {
@@ -50,7 +60,26 @@ export function readConfig(scope?: vscode.ConfigurationScope): InkConfig {
       wrap: ink.get<boolean>('navigation.wrap') !== false,
       acrossFiles: ink.get<boolean>('navigation.acrossFiles') === true,
     },
+    decorations: {
+      highlight:
+        ink.get<boolean>('highlight.enabled') === false ? 'off' : ink.get('highlight.scope') === 'comment' ? 'comment' : 'tag',
+      inline: indicatorLevel(ink.get('indicators.inline'), 'high'),
+      gutter: indicatorLevel(ink.get('indicators.gutter'), 'all'),
+    },
+    tagStyle: {
+      bold: ink.get<boolean>('highlight.bold') !== false,
+      background: ink.get<boolean>('highlight.background') !== false,
+      overviewRuler: ink.get<boolean>('highlight.overviewRuler') !== false,
+    },
   };
+}
+
+function indicatorLevel(value: unknown, fallback: IndicatorLevel): IndicatorLevel {
+  return value === 'off' || value === 'high' || value === 'all' ? value : fallback;
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === 'object' ? (value as Record<string, unknown>) : {};
 }
 
 function arrayOf<T>(value: unknown): T[] {

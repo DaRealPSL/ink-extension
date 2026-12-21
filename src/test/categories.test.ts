@@ -74,10 +74,16 @@ describe('resolveCategories', () => {
 
   it('adds custom categories with defaults filled in', () => {
     const review = resolveCategories([{ id: 'REVIEW' }]).find((c) => c.id === 'REVIEW');
-    assert.deepEqual(review, { id: 'REVIEW', label: 'REVIEW', keywords: ['REVIEW'], priority: 'medium' });
+    assert.deepEqual(review, {
+      id: 'REVIEW',
+      label: 'REVIEW',
+      keywords: ['REVIEW'],
+      priority: 'medium',
+      color: { light: '#0e7490', dark: '#39c5cf' },
+    });
   });
 
-  it('lets a custom category replace a built-in one', () => {
+  it('lets a custom category change a built-in one', () => {
     const todo = resolveCategories([{ id: 'TODO', keywords: ['TODO', 'TBD'], priority: 'high' }]).find(
       (c) => c.id === 'TODO',
     );

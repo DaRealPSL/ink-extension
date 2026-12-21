@@ -1,14 +1,15 @@
 /**
  * The Workspace Overview: comment statistics for the whole workspace, by
- * category, priority, owner and file. Category entries filter the Comment
- * Explorer; file entries open the file.
+ * category, priority, owner and file. Category and priority entries filter the
+ * Comment Explorer; file entries open the file.
  */
 
 import * as vscode from 'vscode';
+import { PRIORITIES } from '../core/categories';
 import { CommentIndex } from '../core/commentIndex';
 import { computeStatistics, WorkspaceStatistics } from '../core/statistics';
 import { WorkspaceScanner } from '../workspace/scanner';
-import { categoryIcon, relativePath } from './presentation';
+import { categoryIcon, priorityIconId, priorityLabel, relativePath } from './presentation';
 
 const REFRESH_DEBOUNCE_MS = 500;
 
@@ -116,11 +117,13 @@ function buildEntries(stats: WorkspaceStatistics): Entry[] {
     {
       id: 'priorities',
       label: 'By Priority',
-      children: (['high', 'medium', 'low'] as const).map((priority) => ({
+      children: PRIORITIES.map((priority) => ({
         id: `priority:${priority}`,
-        label: priority[0].toUpperCase() + priority.slice(1),
+        label: priorityLabel(priority),
         description: `${stats.byPriority[priority]}${percent(stats.byPriority[priority])}`,
-        icon: new vscode.ThemeIcon(priority === 'high' ? 'arrow-up' : priority === 'medium' ? 'dash' : 'arrow-down'),
+        tooltip: `Show only ${priority} priority in the Comment Explorer`,
+        icon: new vscode.ThemeIcon(priorityIconId(priority)),
+        command: { command: 'ink.explorer.showOnlyPriority', title: 'Show Only Priority', arguments: [priority] },
       })),
     },
   ];
