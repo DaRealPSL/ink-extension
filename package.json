@@ -30,9 +30,175 @@
       {
         "command": "ink.scanWorkspace",
         "title": "Scan Workspace Comments",
+        "category": "Ink",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "ink.nextAnnotation",
+        "title": "Go to Next Annotation",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.previousAnnotation",
+        "title": "Go to Previous Annotation",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.goToAnnotation",
+        "title": "Go to Annotation...",
+        "category": "Ink",
+        "icon": "$(search)"
+      },
+      {
+        "command": "ink.openAnnotation",
+        "title": "Open Annotation",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.explorer.groupByFile",
+        "title": "Group by File",
+        "category": "Ink",
+        "icon": "$(files)"
+      },
+      {
+        "command": "ink.explorer.groupByCategory",
+        "title": "Group by Category",
+        "category": "Ink",
+        "icon": "$(tag)"
+      },
+      {
+        "command": "ink.explorer.filter",
+        "title": "Filter Categories...",
+        "category": "Ink",
+        "icon": "$(filter)"
+      },
+      {
+        "command": "ink.explorer.editFilter",
+        "title": "Filter Categories... (Active)",
+        "category": "Ink",
+        "icon": "$(filter-filled)"
+      },
+      {
+        "command": "ink.explorer.clearFilter",
+        "title": "Clear Category Filter",
+        "category": "Ink",
+        "icon": "$(clear-all)"
+      },
+      {
+        "command": "ink.explorer.showOnlyCategory",
+        "title": "Show Only Category",
         "category": "Ink"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "ink",
+          "title": "Ink",
+          "icon": "media/ink.svg"
+        }
+      ]
+    },
+    "views": {
+      "ink": [
+        {
+          "id": "ink.explorer",
+          "name": "Comments",
+          "icon": "media/ink.svg",
+          "contextualTitle": "Ink"
+        },
+        {
+          "id": "ink.overview",
+          "name": "Overview",
+          "icon": "media/ink.svg",
+          "contextualTitle": "Ink"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "ink.explorer",
+        "contents": "Open a folder to see the comments in your project.\n[Open Folder](command:workbench.action.files.openFolder)",
+        "when": "workbenchState == empty"
+      },
+      {
+        "view": "ink.explorer",
+        "contents": "No annotations found yet. Comments such as `// TODO: write tests` or `# FIXME: handle errors` will appear here.\n[Scan Workspace](command:ink.scanWorkspace)",
+        "when": "workbenchState != empty && !ink.filterActive && !ink.scanning"
+      },
+      {
+        "view": "ink.explorer",
+        "contents": "The category filter hides every annotation.\n[Clear Filter](command:ink.explorer.clearFilter)",
+        "when": "workbenchState != empty && ink.filterActive"
+      },
+      {
+        "view": "ink.overview",
+        "contents": "Open a folder to see statistics about its comments.",
+        "when": "workbenchState == empty"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "ink.goToAnnotation",
+          "when": "view == ink.explorer",
+          "group": "navigation@1"
+        },
+        {
+          "command": "ink.explorer.filter",
+          "when": "view == ink.explorer && !ink.filterActive",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ink.explorer.editFilter",
+          "when": "view == ink.explorer && ink.filterActive",
+          "group": "navigation@2"
+        },
+        {
+          "command": "ink.explorer.groupByCategory",
+          "when": "view == ink.explorer && ink.groupBy != category",
+          "group": "navigation@3"
+        },
+        {
+          "command": "ink.explorer.groupByFile",
+          "when": "view == ink.explorer && ink.groupBy == category",
+          "group": "navigation@3"
+        },
+        {
+          "command": "ink.scanWorkspace",
+          "when": "view == ink.explorer",
+          "group": "navigation@4"
+        },
+        {
+          "command": "ink.explorer.clearFilter",
+          "when": "view == ink.explorer && ink.filterActive",
+          "group": "filter"
+        },
+        {
+          "command": "ink.scanWorkspace",
+          "when": "view == ink.overview",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "ink.openAnnotation",
+          "when": "false"
+        },
+        {
+          "command": "ink.explorer.showOnlyCategory",
+          "when": "false"
+        },
+        {
+          "command": "ink.explorer.editFilter",
+          "when": "false"
+        },
+        {
+          "command": "ink.explorer.clearFilter",
+          "when": "ink.filterActive"
+        }
+      ]
+    },
     "configuration": {
       "title": "Ink",
       "properties": {
@@ -123,6 +289,16 @@
           "default": 20000,
           "minimum": 1,
           "description": "Maximum number of files included in a workspace scan."
+        },
+        "ink.navigation.wrap": {
+          "type": "boolean",
+          "default": true,
+          "description": "When there is no next (or previous) annotation, continue from the other end."
+        },
+        "ink.navigation.acrossFiles": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Let **Go to Next/Previous Annotation** continue into other files of the workspace instead of staying in the current file."
         }
       }
     }

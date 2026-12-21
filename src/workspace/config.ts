@@ -11,15 +11,21 @@ export interface ScanConfig {
   maxFiles: number;
 }
 
+export interface NavigationConfig {
+  wrap: boolean;
+  acrossFiles: boolean;
+}
+
 export interface InkConfig {
   categories: CategoryDefinition[];
   caseSensitive: boolean;
   scan: ScanConfig;
+  navigation: NavigationConfig;
 }
 
 export function readConfig(scope?: vscode.ConfigurationScope): InkConfig {
-  const ink = vscode.workspace.getConfiguration('ink', scope);
-  const filesExclude = vscode.workspace.getConfiguration('files', scope).get<Record<string, unknown>>('exclude') ?? {};
+  const ink = vscode.workspace.getConfiguration('ink', scope ?? null);
+  const filesExclude = vscode.workspace.getConfiguration('files', scope ?? null).get<Record<string, unknown>>('exclude') ?? {};
 
   const exclude = [
     ...stringArray(ink.get('scan.exclude')),
@@ -39,6 +45,10 @@ export function readConfig(scope?: vscode.ConfigurationScope): InkConfig {
       exclude: [...new Set(exclude)],
       maxFileSize: positiveNumber(ink.get('scan.maxFileSize'), 1024 * 1024),
       maxFiles: positiveNumber(ink.get('scan.maxFiles'), 20000),
+    },
+    navigation: {
+      wrap: ink.get<boolean>('navigation.wrap') !== false,
+      acrossFiles: ink.get<boolean>('navigation.acrossFiles') === true,
     },
   };
 }
