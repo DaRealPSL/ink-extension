@@ -178,6 +178,14 @@ Watch for changes during development:
 npm run watch
 ```
 
+Run the unit tests:
+
+```bash
+npm test
+```
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the source is organized.
+
 *Available scripts may change as development progresses.*
 
 ## Roadmap
@@ -185,11 +193,11 @@ npm run watch
 Ink is intended to evolve into a comprehensive comment management toolkit.
 
 ### Foundation
-- [ ] Establish the extension architecture.
-- [ ] Implement comment detection.
-- [ ] Implement comment categorization.
-- [ ] Support common programming languages.
-- [ ] Introduce workspace-wide scanning.
+- [x] Establish the extension architecture.
+- [x] Implement comment detection.
+- [x] Implement comment categorization.
+- [x] Support common programming languages.
+- [x] Introduce workspace-wide scanning.
 
 ### Interface & Navigation
 - [ ] Implement the Comment Explorer.

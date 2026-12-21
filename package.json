@@ -1,0 +1,141 @@
+{
+  "name": "ink",
+  "displayName": "Ink",
+  "description": "A better way to work with code comments.",
+  "version": "0.0.1",
+  "publisher": "darealpsl",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/DaRealPSL/ink.git"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "comments",
+    "todo",
+    "fixme",
+    "annotations"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "ink.scanWorkspace",
+        "title": "Scan Workspace Comments",
+        "category": "Ink"
+      }
+    ],
+    "configuration": {
+      "title": "Ink",
+      "properties": {
+        "ink.categories.disabled": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Built-in comment categories to ignore, by id (for example `NOTE`)."
+        },
+        "ink.categories.custom": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Additional comment categories. An entry whose `id` matches a built-in category replaces it.",
+          "items": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Unique category identifier, for example REVIEW."
+              },
+              "label": {
+                "type": "string",
+                "description": "Display name. Defaults to the id."
+              },
+              "keywords": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Keywords that mark a comment as this category. Defaults to the id."
+              },
+              "priority": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "default": "medium"
+              }
+            }
+          }
+        },
+        "ink.categories.caseSensitive": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Only recognize keywords written exactly as configured. When disabled, other casings (for example `todo:`) are recognized only when followed by `:` or `(`."
+        },
+        "ink.scan.onStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Scan the workspace for comments when the extension starts."
+        },
+        "ink.scan.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "**/node_modules/**",
+            "**/.git/**",
+            "**/out/**",
+            "**/dist/**",
+            "**/build/**",
+            "**/target/**",
+            "**/vendor/**",
+            "**/bin/**",
+            "**/obj/**",
+            "**/__pycache__/**",
+            "**/.venv/**",
+            "**/*.min.js"
+          ],
+          "markdownDescription": "Glob patterns, relative to the workspace folder, of files to skip. Patterns from `#files.exclude#` are also applied."
+        },
+        "ink.scan.maxFileSize": {
+          "type": "number",
+          "default": 1048576,
+          "minimum": 1,
+          "description": "Files larger than this many bytes are not scanned."
+        },
+        "ink.scan.maxFiles": {
+          "type": "number",
+          "default": 20000,
+          "minimum": 1,
+          "description": "Maximum number of files included in a workspace scan."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test out/test/"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.85.0",
+    "typescript": "^5.4.0"
+  }
+}
