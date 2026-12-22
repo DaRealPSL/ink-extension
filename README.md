@@ -173,8 +173,8 @@ The project prioritizes native VS Code APIs and aims to minimize unnecessary ext
 Clone the repository:
 
 ```bash
-git clone https://github.com/DaRealPSL/ink.git
-cd ink
+git clone https://github.com/DaRealPSL/ink-extension.git
+cd ink-extension
 ```
 
 Install dependencies:
