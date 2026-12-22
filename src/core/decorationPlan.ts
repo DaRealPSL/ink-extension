@@ -55,7 +55,7 @@ export function planDecorations(
       }
     }
     if (isShown(options.inline, priority)) {
-      append(inlineLines, start.line, `${labels.get(category) ?? category} · ${priority} priority`);
+      append(inlineLines, start.line, `${labels.get(category) ?? category} - ${priority} priority`);
     }
   }
 

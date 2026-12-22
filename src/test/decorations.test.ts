@@ -72,7 +72,7 @@ describe('planDecorations', () => {
 
   it('limits indicators by level', () => {
     const source = '// TODO: a\n// BUG: b\n// NOTE: c';
-    assert.deepEqual(plan(source, { inline: 'high' }).inline, [{ line: 1, text: 'Bug · high priority' }]);
+    assert.deepEqual(plan(source, { inline: 'high' }).inline, [{ line: 1, text: 'Bug - high priority' }]);
     assert.equal(plan(source, { inline: 'all' }).inline.length, 3);
     assert.deepEqual([...plan(source, { gutter: 'high' }).gutter], [['high', [1]]]);
     assert.equal(plan(source, { gutter: 'off', inline: 'off' }).gutter.size, 0);
@@ -82,7 +82,7 @@ describe('planDecorations', () => {
   it('gives a line one icon, for its highest priority, and one label', () => {
     const { gutter, inline } = plan('/* NOTE: a */ /* BUG: b */ // TODO: c');
     assert.deepEqual([...gutter], [['high', [0]]]);
-    assert.deepEqual(inline, [{ line: 0, text: 'Note · low priority, Bug · high priority, To Do · medium priority' }]);
+    assert.deepEqual(inline, [{ line: 0, text: 'Note - low priority, Bug - high priority, To Do - medium priority' }]);
   });
 });
 

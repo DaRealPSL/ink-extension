@@ -56,7 +56,7 @@ export function annotationTooltip(uri: vscode.Uri, annotation: Annotation): vsco
   tooltip.appendMarkdown('** ');
   tooltip.appendText(annotation.text);
   tooltip.appendMarkdown('\n\n');
-  tooltip.appendText(`${relativePath(uri)}:${displayLine(annotation)} · ${annotation.priority} priority`);
+  tooltip.appendText(`${relativePath(uri)}:${displayLine(annotation)} - ${annotation.priority} priority`);
   return tooltip;
 }
 

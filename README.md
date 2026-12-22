@@ -118,6 +118,35 @@ Planned configuration options include:
 
 Configuration will be accessible through the standard Visual Studio Code settings interface.
 
+### Comment Templates
+
+Add your own templates with `ink.templates.custom`. Write only the text: Ink adds the comment markers for the language you are in. Templates support VS Code [snippet syntax](https://code.visualstudio.com/docs/editor/userdefinedsnippets#_snippet-syntax).
+
+```json
+"ink.templates.custom": [
+  { "name": "Performance", "body": ["NOTE: ${1:what is slow}", "Measured: ${2:result}"] }
+]
+```
+
+### Keyboard Shortcuts
+
+Press `Ctrl+Alt+K` (`Cmd+Alt+K` on macOS), release it, then press:
+
+| Key | Command |
+|---|---|
+| `I` | Insert Annotation |
+| `T` | Insert TODO |
+| `M` | Insert Comment Template |
+| `F` | Format Comments |
+| `N` / `P` | Go to Next / Previous Annotation |
+| `G` | Go to Annotation |
+
+Run **Ink: Configure Keyboard Shortcuts** to change them. You can also bind a key to one category or template in `keybindings.json`:
+
+```json
+{ "key": "ctrl+alt+r", "command": "ink.insertAnnotation", "args": { "category": "REVIEW" }, "when": "editorTextFocus" }
+```
+
 ## Technology Stack
 
 Ink is developed using the following technologies:
@@ -213,10 +242,10 @@ Ink is intended to evolve into a comprehensive comment management toolkit.
 - [x] Add priority indicators.
 
 ### Utilities
-- [ ] Implement comment templates.
-- [ ] Add quick-insert commands.
-- [ ] Implement comment formatting.
-- [ ] Introduce configurable keyboard shortcuts.
+- [x] Implement comment templates.
+- [x] Add quick-insert commands.
+- [x] Implement comment formatting.
+- [x] Introduce configurable keyboard shortcuts.
 
 ### Advanced Management
 - [ ] Implement comment statuses.

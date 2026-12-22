@@ -93,6 +93,56 @@
         "command": "ink.explorer.showOnlyPriority",
         "title": "Show Only Priority",
         "category": "Ink"
+      },
+      {
+        "command": "ink.insertAnnotation",
+        "title": "Insert Annotation...",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.todo",
+        "title": "Insert TODO",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.fixme",
+        "title": "Insert FIXME",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.bug",
+        "title": "Insert BUG",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.hack",
+        "title": "Insert HACK",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.warning",
+        "title": "Insert WARNING",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.note",
+        "title": "Insert NOTE",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insertTemplate",
+        "title": "Insert Comment Template...",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.formatComments",
+        "title": "Format Comments",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.configureShortcuts",
+        "title": "Configure Keyboard Shortcuts",
+        "category": "Ink"
       }
     ],
     "viewsContainers": {
@@ -205,9 +255,89 @@
         {
           "command": "ink.explorer.clearFilter",
           "when": "ink.filterActive"
+        },
+        {
+          "command": "ink.insertAnnotation",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.todo",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.fixme",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.bug",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.hack",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.warning",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.note",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insertTemplate",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.formatComments",
+          "when": "editorIsOpen && !editorReadonly"
         }
       ]
     },
+    "keybindings": [
+      {
+        "command": "ink.insertAnnotation",
+        "key": "ctrl+alt+k i",
+        "mac": "cmd+alt+k i",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ink.insert.todo",
+        "key": "ctrl+alt+k t",
+        "mac": "cmd+alt+k t",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ink.insertTemplate",
+        "key": "ctrl+alt+k m",
+        "mac": "cmd+alt+k m",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ink.formatComments",
+        "key": "ctrl+alt+k f",
+        "mac": "cmd+alt+k f",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ink.nextAnnotation",
+        "key": "ctrl+alt+k n",
+        "mac": "cmd+alt+k n",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "ink.previousAnnotation",
+        "key": "ctrl+alt+k p",
+        "mac": "cmd+alt+k p",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "ink.goToAnnotation",
+        "key": "ctrl+alt+k g",
+        "mac": "cmd+alt+k g",
+        "when": "!inKeybindings"
+      }
+    ],
     "configuration": {
       "title": "Ink",
       "properties": {
@@ -504,6 +634,67 @@
           ],
           "default": "all",
           "description": "Show a priority icon next to the line number of an annotation."
+        },
+        "ink.templates.custom": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Additional comment templates. A template with the `name` of a built-in one replaces it. Comment markers are added for the language of the file.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "body"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name shown in the template picker."
+              },
+              "description": {
+                "type": "string",
+                "description": "Text shown next to the name. Defaults to the body."
+              },
+              "body": {
+                "type": [
+                  "string",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "markdownDescription": "Text of the comment without comment markers, as one string or a list of lines. Supports [snippet syntax](https://code.visualstudio.com/docs/editor/userdefinedsnippets#_snippet-syntax) such as `${1:placeholder}` and `$CURRENT_YEAR`."
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "line",
+                  "block"
+                ],
+                "description": "Kind of comment to write. Defaults to block for several lines and line for one. Languages without block comments always use line comments."
+              }
+            },
+            "defaultSnippets": [
+              {
+                "label": "New template",
+                "body": {
+                  "name": "$1",
+                  "body": [
+                    "$2"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "ink.format.annotations": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "When formatting comments, also write annotations as `TAG(owner): text`. For example, `TODO - fix this` becomes `TODO: fix this`."
+        },
+        "ink.format.onSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Format comments when a file is saved. Does not apply to delayed auto saves."
         }
       }
     }

@@ -19,6 +19,8 @@ src/
        navigation.ts     Finds the next or previous annotation from the cursor
        statistics.ts     Workspace statistics for the Overview
        decorationPlan.ts What to highlight and where to place indicators
+       templates.ts      Comment templates, and where to insert new comments
+       formatter.ts      Comment formatting, as a list of text edits
    workspace/            VS Code integration
        config.ts         Reads `ink.*` settings
        scanner.ts        Full workspace scan and incremental updates
@@ -27,6 +29,7 @@ src/
        commentExplorer.ts  Comment Explorer tree view
        overview.ts       Workspace Overview tree view
        editorDecorator.ts  Draws highlights, inline labels and gutter icons
+       editing.ts        Quick insert, template and formatting commands
        commands.ts       Navigation, Go to Annotation, filter and grouping commands
        presentation.ts   Shared labels and icons
    test/                 Unit tests for the core (`npm test`)
@@ -70,6 +73,18 @@ src/
    - **navigation** commands find the next or previous annotation with
      `navigation.ts`. The active document is re-analyzed at that moment, so
      navigation sees edits the index has not caught up with yet.
+
+## Writing comments
+
+- **Templates** are plain text in VS Code snippet syntax. `renderTemplate` adds
+  the comment markers, so one template works in every language.
+- **Inserting** uses the cursor's line when it is blank and goes above it
+  otherwise, but never inside another block comment (`findInsertPoint`).
+- **Formatting** may only change text inside comments. `formatComments` leaves
+  text that starts with a symbol alone, because it is often meant for a tool
+  (`//#region`, `//@ts-ignore`, `/*#__PURE__*/`), as well as Go directives. A
+  test runs it over real source files to check that code never changes and
+  that formatting twice gives the same result.
 
 ## Adding a language
 
@@ -120,6 +135,9 @@ categories in this order, each step overriding the one before:
 | `ink.highlight.overviewRuler` | `true` | Mark tags in the scrollbar. |
 | `ink.indicators.inline` | `high` | Category and priority after the line: `off`, `high` or `all`. |
 | `ink.indicators.gutter` | `all` | Priority icon next to the line number: `off`, `high` or `all`. |
+| `ink.templates.custom` | `[]` | Extra comment templates, or replacements for built-in ones by `name`. |
+| `ink.format.annotations` | `true` | Also write annotations as `TAG(owner): text` when formatting. |
+| `ink.format.onSave` | `false` | Format comments when a file is saved. |
 
 ## Commands
 
@@ -130,3 +148,8 @@ categories in this order, each step overriding the one before:
 | `Ink: Go to Annotation...` | Search all annotations by text, tag or file and jump to one. |
 | `Ink: Group by File` / `Group by Category` | Change how the Comment Explorer is organized. |
 | `Ink: Filter Annotations...` / `Clear Filter` | Choose which categories and priorities the explorer and navigation show. |
+| `Ink: Insert Annotation...` | Pick a category and insert its tag. Takes `{ "category": "ID" }` in a keybinding. |
+| `Ink: Insert TODO`, `Insert FIXME`, ... | Insert the tag of one built-in category. |
+| `Ink: Insert Comment Template...` | Pick a template and insert it. Takes `{ "name": "Template" }` in a keybinding. |
+| `Ink: Format Comments` | Format the comments in the selection, or in the whole file. |
+| `Ink: Configure Keyboard Shortcuts` | Open VS Code's shortcut editor on Ink's commands. |

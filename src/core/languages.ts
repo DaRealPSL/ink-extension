@@ -181,6 +181,11 @@ export function getLanguageForPath(path: string): LanguageSyntax | undefined {
   return byExtension.get(name.slice(dot).toLowerCase());
 }
 
+/** Looks up a syntax by language identifier, falling back to the file extension. */
+export function resolveLanguage(languageId: string, path: string): LanguageSyntax | undefined {
+  return getLanguageById(languageId) ?? getLanguageForPath(path);
+}
+
 /** Every file extension Ink can scan, without the leading dot. */
 export function supportedExtensions(): string[] {
   return [...byExtension.keys()].map((extension) => extension.slice(1));

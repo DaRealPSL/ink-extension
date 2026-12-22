@@ -86,7 +86,7 @@ export class OverviewView implements vscode.TreeDataProvider<Entry>, vscode.Disp
 
 function buildEntries(stats: WorkspaceStatistics): Entry[] {
   const percent = (count: number) =>
-    stats.annotations === 0 ? '' : ` · ${Math.round((count / stats.annotations) * 100)}%`;
+    stats.annotations === 0 ? '' : ` - ${Math.round((count / stats.annotations) * 100)}%`;
   const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
   const entries: Entry[] = [

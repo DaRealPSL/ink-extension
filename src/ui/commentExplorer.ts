@@ -75,7 +75,7 @@ export class CommentExplorer implements vscode.TreeDataProvider<Node>, vscode.Di
         const path = relativePath(uri);
         const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
         const count = String(node.file.annotations.length);
-        item.description = folder ? `${folder} · ${count}` : count;
+        item.description = folder ? `${folder} - ${count}` : count;
         item.iconPath = vscode.ThemeIcon.File;
         item.contextValue = 'file';
         return item;
@@ -87,7 +87,7 @@ export class CommentExplorer implements vscode.TreeDataProvider<Node>, vscode.Di
         item.id = node.id;
         item.description =
           this.state.groupBy === 'file'
-            ? `${annotationTag(annotation)} · line ${displayLine(annotation)}`
+            ? `${annotationTag(annotation)} - line ${displayLine(annotation)}`
             : `line ${displayLine(annotation)}`;
         item.tooltip = annotationTooltip(uri, annotation);
         item.iconPath = categoryIcon(annotation.category);
@@ -158,7 +158,7 @@ export class CommentExplorer implements vscode.TreeDataProvider<Node>, vscode.Di
         parts.push(`${shownPriorities.join(', ')} priority`);
       }
       const hidesAll = shownCategories.length === 0 || shownPriorities.length === 0;
-      this.view.description = hidesAll ? 'Everything hidden' : parts.length > 0 ? `Showing ${parts.join(' · ')}` : undefined;
+      this.view.description = hidesAll ? 'Everything hidden' : parts.length > 0 ? `Showing ${parts.join(' - ')}` : undefined;
     } else {
       this.view.description = undefined;
     }

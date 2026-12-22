@@ -10,6 +10,8 @@ import { WorkspaceScanner } from '../workspace/scanner';
 
 /** Delay before redrawing after an edit. Existing decorations move with the text meanwhile. */
 const EDIT_DEBOUNCE_MS = 100;
+/** A column beyond the end of any line. */
+const PAST_LINE_END = 1e6;
 /** Two hex digits appended to a category color for the tag background. */
 const BACKGROUND_ALPHA = '26';
 
@@ -86,7 +88,9 @@ export class EditorDecorator implements vscode.Disposable {
     editor.setDecorations(
       this.types.inline,
       plan.inline.map(({ line, text }) => {
-        const end = editor.document.lineAt(line).range.end;
+        // VS Code moves this back to the line's end when it draws. The real end could be
+        // outdated by then, which would put the label before the last typed letter.
+        const end = new vscode.Position(line, PAST_LINE_END);
         return { range: new vscode.Range(end, end), renderOptions: { after: { contentText: text } } };
       }),
     );

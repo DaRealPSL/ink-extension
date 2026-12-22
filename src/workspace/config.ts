@@ -3,6 +3,8 @@
 import * as vscode from 'vscode';
 import { CategoryDefinition, CustomCategoryInput, resolveCategories } from '../core/categories';
 import { DecorationOptions, IndicatorLevel } from '../core/decorationPlan';
+import { FormatOptions } from '../core/formatter';
+import { CommentTemplate, CustomTemplateInput, resolveTemplates } from '../core/templates';
 
 export interface ScanConfig {
   onStartup: boolean;
@@ -23,6 +25,10 @@ export interface TagStyle {
   overviewRuler: boolean;
 }
 
+export interface FormatConfig extends FormatOptions {
+  onSave: boolean;
+}
+
 export interface InkConfig {
   categories: CategoryDefinition[];
   caseSensitive: boolean;
@@ -30,6 +36,8 @@ export interface InkConfig {
   navigation: NavigationConfig;
   decorations: DecorationOptions;
   tagStyle: TagStyle;
+  templates: CommentTemplate[];
+  format: FormatConfig;
 }
 
 export function readConfig(scope?: vscode.ConfigurationScope): InkConfig {
@@ -70,6 +78,11 @@ export function readConfig(scope?: vscode.ConfigurationScope): InkConfig {
       bold: ink.get<boolean>('highlight.bold') !== false,
       background: ink.get<boolean>('highlight.background') !== false,
       overviewRuler: ink.get<boolean>('highlight.overviewRuler') !== false,
+    },
+    templates: resolveTemplates(arrayOf<CustomTemplateInput>(ink.get('templates.custom'))),
+    format: {
+      annotations: ink.get<boolean>('format.annotations') !== false,
+      onSave: ink.get<boolean>('format.onSave') === true,
     },
   };
 }

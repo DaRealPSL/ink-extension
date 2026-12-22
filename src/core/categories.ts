@@ -183,7 +183,9 @@ export class Categorizer {
         return undefined;
       }
     }
-    const description = text.slice(whole.length).replace(/^\s*[-\u2013\u2014:]?\s*/u, '');
+    // A dash separates only when it stands alone: `TODO - x`, not `BUG: -1 returned`.
+    const separator = colon === undefined ? /^\s*(?:[-\u2013\u2014]\s+)?/u : /^\s*/;
+    const description = text.slice(whole.length).replace(separator, '');
     return {
       category,
       tag,

@@ -95,7 +95,7 @@ async function goToAnnotation(index: CommentIndex, scanner: WorkspaceScanner, st
     for (const annotation of file.annotations) {
       items.push({
         label: `$(${categoryIconId(annotation.category)}) ${annotationLabel(annotation)}`,
-        description: `${annotationTag(annotation)} · ${path}:${displayLine(annotation)}`,
+        description: `${annotationTag(annotation)} - ${path}:${displayLine(annotation)}`,
         uri,
         start: annotation.start,
       });
@@ -128,7 +128,7 @@ async function pickFilter(index: CommentIndex, scanner: WorkspaceScanner, state:
     { label: 'Categories', kind: vscode.QuickPickItemKind.Separator },
     ...categories.map(({ id, label }) => ({
       label: `$(${categoryIconId(id)}) ${label}`,
-      description: `${id} · ${stats.byCategory.find((c) => c.category === id)?.count ?? 0}`,
+      description: `${id} - ${stats.byCategory.find((c) => c.category === id)?.count ?? 0}`,
       picked: !hiddenCategories.has(id),
       category: id,
     })),

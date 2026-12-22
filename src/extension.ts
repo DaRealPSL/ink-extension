@@ -8,6 +8,7 @@ import { CommentIndex } from './core/commentIndex';
 import { registerCommands } from './ui/commands';
 import { CommentExplorer } from './ui/commentExplorer';
 import { EditorDecorator } from './ui/editorDecorator';
+import { registerEditingCommands } from './ui/editing';
 import { ExplorerState } from './ui/explorerState';
 import { OverviewView } from './ui/overview';
 import { WorkspaceScanner } from './workspace/scanner';
@@ -38,6 +39,7 @@ export function activate(context: vscode.ExtensionContext): InkApi {
       void vscode.commands.executeCommand('setContext', 'ink.scanning', scanning);
     }),
     ...registerCommands(index, scanner, state),
+    ...registerEditingCommands(scanner),
     vscode.commands.registerCommand('ink.scanWorkspace', () => scanWithProgress(scanner, index, log)),
   );
 
