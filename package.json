@@ -68,25 +68,80 @@
       },
       {
         "command": "ink.explorer.filter",
-        "title": "Filter Categories...",
+        "title": "Filter Annotations...",
         "category": "Ink",
         "icon": "$(filter)"
       },
       {
         "command": "ink.explorer.editFilter",
-        "title": "Filter Categories... (Active)",
+        "title": "Filter Annotations... (Active)",
         "category": "Ink",
         "icon": "$(filter-filled)"
       },
       {
         "command": "ink.explorer.clearFilter",
-        "title": "Clear Category Filter",
+        "title": "Clear Filter",
         "category": "Ink",
         "icon": "$(clear-all)"
       },
       {
         "command": "ink.explorer.showOnlyCategory",
         "title": "Show Only Category",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.explorer.showOnlyPriority",
+        "title": "Show Only Priority",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insertAnnotation",
+        "title": "Insert Annotation...",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.todo",
+        "title": "Insert TODO",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.fixme",
+        "title": "Insert FIXME",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.bug",
+        "title": "Insert BUG",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.hack",
+        "title": "Insert HACK",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.warning",
+        "title": "Insert WARNING",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insert.note",
+        "title": "Insert NOTE",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.insertTemplate",
+        "title": "Insert Comment Template...",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.formatComments",
+        "title": "Format Comments",
+        "category": "Ink"
+      },
+      {
+        "command": "ink.configureShortcuts",
+        "title": "Configure Keyboard Shortcuts",
         "category": "Ink"
       }
     ],
@@ -128,7 +183,7 @@
       },
       {
         "view": "ink.explorer",
-        "contents": "The category filter hides every annotation.\n[Clear Filter](command:ink.explorer.clearFilter)",
+        "contents": "The filter hides every annotation.\n[Clear Filter](command:ink.explorer.clearFilter)",
         "when": "workbenchState != empty && ink.filterActive"
       },
       {
@@ -190,15 +245,99 @@
           "when": "false"
         },
         {
+          "command": "ink.explorer.showOnlyPriority",
+          "when": "false"
+        },
+        {
           "command": "ink.explorer.editFilter",
           "when": "false"
         },
         {
           "command": "ink.explorer.clearFilter",
           "when": "ink.filterActive"
+        },
+        {
+          "command": "ink.insertAnnotation",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.todo",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.fixme",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.bug",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.hack",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.warning",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insert.note",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.insertTemplate",
+          "when": "editorIsOpen && !editorReadonly"
+        },
+        {
+          "command": "ink.formatComments",
+          "when": "editorIsOpen && !editorReadonly"
         }
       ]
     },
+    "keybindings": [
+      {
+        "command": "ink.insertAnnotation",
+        "key": "ctrl+alt+k i",
+        "mac": "cmd+alt+k i",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ink.insert.todo",
+        "key": "ctrl+alt+k t",
+        "mac": "cmd+alt+k t",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ink.insertTemplate",
+        "key": "ctrl+alt+k m",
+        "mac": "cmd+alt+k m",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ink.formatComments",
+        "key": "ctrl+alt+k f",
+        "mac": "cmd+alt+k f",
+        "when": "editorTextFocus && !editorReadonly"
+      },
+      {
+        "command": "ink.nextAnnotation",
+        "key": "ctrl+alt+k n",
+        "mac": "cmd+alt+k n",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "ink.previousAnnotation",
+        "key": "ctrl+alt+k p",
+        "mac": "cmd+alt+k p",
+        "when": "editorTextFocus"
+      },
+      {
+        "command": "ink.goToAnnotation",
+        "key": "ctrl+alt+k g",
+        "mac": "cmd+alt+k g",
+        "when": "!inKeybindings"
+      }
+    ],
     "configuration": {
       "title": "Ink",
       "properties": {
@@ -213,7 +352,7 @@
         "ink.categories.custom": {
           "type": "array",
           "default": [],
-          "markdownDescription": "Additional comment categories. An entry whose `id` matches a built-in category replaces it.",
+          "markdownDescription": "Additional comment categories. An entry whose `id` matches a built-in category changes only the fields it sets.",
           "items": {
             "type": "object",
             "required": [
@@ -242,9 +381,142 @@
                   "medium",
                   "low"
                 ],
-                "default": "medium"
+                "description": "How important annotations of this category are. Defaults to medium for new categories."
+              },
+              "color": {
+                "type": "string",
+                "format": "color-hex",
+                "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+                "patternErrorMessage": "Use a hex color such as #ff8800.",
+                "description": "Color as #rgb or #rrggbb, used in light and dark themes."
               }
             }
+          }
+        },
+        "ink.categories.priorities": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Priority per category id, for built-in and custom categories: `high`, `medium` or `low`. Takes precedence over `priority` in `#ink.categories.custom#`.",
+          "properties": {
+            "TODO": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "description": "Priority of TODO annotations."
+            },
+            "FIXME": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "description": "Priority of FIXME annotations."
+            },
+            "BUG": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "description": "Priority of BUG annotations."
+            },
+            "HACK": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "description": "Priority of HACK annotations."
+            },
+            "WARNING": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "description": "Priority of WARNING annotations."
+            },
+            "NOTE": {
+              "type": "string",
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ],
+              "description": "Priority of NOTE annotations."
+            }
+          },
+          "additionalProperties": {
+            "type": "string",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "description": "Priority of a custom category."
+          }
+        },
+        "ink.categories.colors": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Highlight color per category id, for built-in and custom categories, as `#rgb` or `#rrggbb`. Takes precedence over `color` in `#ink.categories.custom#`.",
+          "properties": {
+            "TODO": {
+              "type": "string",
+              "format": "color-hex",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+              "patternErrorMessage": "Use a hex color such as #ff8800.",
+              "description": "Color of TODO annotations."
+            },
+            "FIXME": {
+              "type": "string",
+              "format": "color-hex",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+              "patternErrorMessage": "Use a hex color such as #ff8800.",
+              "description": "Color of FIXME annotations."
+            },
+            "BUG": {
+              "type": "string",
+              "format": "color-hex",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+              "patternErrorMessage": "Use a hex color such as #ff8800.",
+              "description": "Color of BUG annotations."
+            },
+            "HACK": {
+              "type": "string",
+              "format": "color-hex",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+              "patternErrorMessage": "Use a hex color such as #ff8800.",
+              "description": "Color of HACK annotations."
+            },
+            "WARNING": {
+              "type": "string",
+              "format": "color-hex",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+              "patternErrorMessage": "Use a hex color such as #ff8800.",
+              "description": "Color of WARNING annotations."
+            },
+            "NOTE": {
+              "type": "string",
+              "format": "color-hex",
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+              "patternErrorMessage": "Use a hex color such as #ff8800.",
+              "description": "Color of NOTE annotations."
+            }
+          },
+          "additionalProperties": {
+            "type": "string",
+            "format": "color-hex",
+            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+            "patternErrorMessage": "Use a hex color such as #ff8800.",
+            "description": "Color of a custom category."
           }
         },
         "ink.categories.caseSensitive": {
@@ -299,6 +571,130 @@
           "type": "boolean",
           "default": false,
           "markdownDescription": "Let **Go to Next/Previous Annotation** continue into other files of the workspace instead of staying in the current file."
+        },
+        "ink.highlight.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Highlight annotations in the editor."
+        },
+        "ink.highlight.scope": {
+          "type": "string",
+          "enum": [
+            "tag",
+            "comment"
+          ],
+          "enumDescriptions": [
+            "Only the tag, for example TODO(alex):",
+            "The tag and the text that follows it."
+          ],
+          "default": "tag",
+          "description": "How much of an annotation is highlighted."
+        },
+        "ink.highlight.bold": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show highlighted tags in bold."
+        },
+        "ink.highlight.background": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a tinted background behind highlighted tags."
+        },
+        "ink.highlight.overviewRuler": {
+          "type": "boolean",
+          "default": true,
+          "description": "Mark highlighted tags in the scrollbar."
+        },
+        "ink.indicators.inline": {
+          "type": "string",
+          "enum": [
+            "off",
+            "high",
+            "all"
+          ],
+          "enumDescriptions": [
+            "Never.",
+            "Only for high priority annotations.",
+            "For every annotation."
+          ],
+          "default": "high",
+          "description": "Show the category and priority of an annotation at the end of its line."
+        },
+        "ink.indicators.gutter": {
+          "type": "string",
+          "enum": [
+            "off",
+            "high",
+            "all"
+          ],
+          "enumDescriptions": [
+            "Never.",
+            "Only for high priority annotations.",
+            "For every annotation."
+          ],
+          "default": "all",
+          "description": "Show a priority icon next to the line number of an annotation."
+        },
+        "ink.templates.custom": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Additional comment templates. A template with the `name` of a built-in one replaces it. Comment markers are added for the language of the file.",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "body"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Name shown in the template picker."
+              },
+              "description": {
+                "type": "string",
+                "description": "Text shown next to the name. Defaults to the body."
+              },
+              "body": {
+                "type": [
+                  "string",
+                  "array"
+                ],
+                "items": {
+                  "type": "string"
+                },
+                "markdownDescription": "Text of the comment without comment markers, as one string or a list of lines. Supports [snippet syntax](https://code.visualstudio.com/docs/editor/userdefinedsnippets#_snippet-syntax) such as `${1:placeholder}` and `$CURRENT_YEAR`."
+              },
+              "style": {
+                "type": "string",
+                "enum": [
+                  "line",
+                  "block"
+                ],
+                "description": "Kind of comment to write. Defaults to block for several lines and line for one. Languages without block comments always use line comments."
+              }
+            },
+            "defaultSnippets": [
+              {
+                "label": "New template",
+                "body": {
+                  "name": "$1",
+                  "body": [
+                    "$2"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "ink.format.annotations": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "When formatting comments, also write annotations as `TAG(owner): text`. For example, `TODO - fix this` becomes `TODO: fix this`."
+        },
+        "ink.format.onSave": {
+          "type": "boolean",
+          "default": false,
+          "description": "Format comments when a file is saved. Does not apply to delayed auto saves."
         }
       }
     }

@@ -17,18 +17,34 @@ export interface CategoryDefinition {
   /** Words that mark a comment as this category. */
   keywords: string[];
   priority: Priority;
+  color: CategoryColor;
 }
 
+/** `#rrggbb` colors for light and dark themes. */
+export interface CategoryColor {
+  light: string;
+  dark: string;
+}
+
+/** Every priority, most important first. */
+export const PRIORITIES: readonly Priority[] = ['high', 'medium', 'low'];
+
+/**
+ * The built-in categories. Priorities and colors here are only defaults: see
+ * `resolveCategories` for how settings override them.
+ */
 export const DEFAULT_CATEGORIES: readonly CategoryDefinition[] = [
-  { id: 'TODO', label: 'To Do', keywords: ['TODO'], priority: 'medium' },
-  { id: 'FIXME', label: 'Fix Me', keywords: ['FIXME'], priority: 'high' },
-  { id: 'BUG', label: 'Bug', keywords: ['BUG'], priority: 'high' },
-  { id: 'HACK', label: 'Hack', keywords: ['HACK', 'XXX'], priority: 'medium' },
-  { id: 'WARNING', label: 'Warning', keywords: ['WARNING', 'WARN'], priority: 'medium' },
-  { id: 'NOTE', label: 'Note', keywords: ['NOTE', 'INFO'], priority: 'low' },
+  { id: 'TODO', label: 'To Do', keywords: ['TODO'], priority: 'medium', color: { light: '#0969da', dark: '#58a6ff' } },
+  { id: 'FIXME', label: 'Fix Me', keywords: ['FIXME'], priority: 'high', color: { light: '#bc4c00', dark: '#f0883e' } },
+  { id: 'BUG', label: 'Bug', keywords: ['BUG'], priority: 'high', color: { light: '#cf222e', dark: '#ff7b72' } },
+  { id: 'HACK', label: 'Hack', keywords: ['HACK', 'XXX'], priority: 'medium', color: { light: '#8250df', dark: '#bc8cff' } },
+  { id: 'WARNING', label: 'Warning', keywords: ['WARNING', 'WARN'], priority: 'medium', color: { light: '#9a6700', dark: '#d29922' } },
+  { id: 'NOTE', label: 'Note', keywords: ['NOTE', 'INFO'], priority: 'low', color: { light: '#1a7f37', dark: '#3fb950' } },
 ];
 
-const PRIORITIES: readonly Priority[] = ['high', 'medium', 'low'];
+/** Used for custom categories that do not set their own. */
+const FALLBACK_PRIORITY: Priority = 'medium';
+const FALLBACK_COLOR: CategoryColor = { light: '#0e7490', dark: '#39c5cf' };
 
 /** User-supplied category, as found in settings. Every field is unchecked. */
 export interface CustomCategoryInput {
@@ -36,15 +52,24 @@ export interface CustomCategoryInput {
   label?: unknown;
   keywords?: unknown;
   priority?: unknown;
+  color?: unknown;
+}
+
+/** Per-category settings, keyed by category id. Values are unchecked. */
+export interface CategoryOverrides {
+  priorities?: Readonly<Record<string, unknown>>;
+  colors?: Readonly<Record<string, unknown>>;
 }
 
 /**
- * Combines the built-in categories with user settings. Custom categories
- * replace built-in ones with the same id; malformed entries are dropped.
+ * Combines the built-in categories with user settings. A custom category with
+ * the id of a built-in one changes only the fields it sets. `overrides` apply
+ * last, to built-in and custom categories alike. Malformed values are ignored.
  */
 export function resolveCategories(
   custom: readonly CustomCategoryInput[] = [],
   disabled: readonly string[] = [],
+  overrides: CategoryOverrides = {},
 ): CategoryDefinition[] {
   const result = new Map<string, CategoryDefinition>();
   for (const category of DEFAULT_CATEGORIES) {
@@ -55,20 +80,39 @@ export function resolveCategories(
       continue;
     }
     const id = entry.id.trim();
+    const base = result.get(id);
     const keywords = Array.isArray(entry.keywords)
       ? entry.keywords.filter((k): k is string => typeof k === 'string' && k.trim() !== '').map((k) => k.trim())
       : [];
     result.set(id, {
       id,
-      label: typeof entry.label === 'string' && entry.label.trim() !== '' ? entry.label.trim() : id,
-      keywords: keywords.length > 0 ? keywords : [id],
-      priority: PRIORITIES.includes(entry.priority as Priority) ? (entry.priority as Priority) : 'medium',
+      label: typeof entry.label === 'string' && entry.label.trim() !== '' ? entry.label.trim() : base?.label ?? id,
+      keywords: keywords.length > 0 ? keywords : base?.keywords ?? [id],
+      priority: parsePriority(entry.priority) ?? base?.priority ?? FALLBACK_PRIORITY,
+      color: parseColor(entry.color) ?? base?.color ?? FALLBACK_COLOR,
     });
   }
   for (const id of disabled) {
     result.delete(id);
   }
-  return [...result.values()];
+  return [...result.values()].map((category) => ({
+    ...category,
+    priority: parsePriority(overrides.priorities?.[category.id]) ?? category.priority,
+    color: parseColor(overrides.colors?.[category.id]) ?? category.color,
+  }));
+}
+
+function parsePriority(value: unknown): Priority | undefined {
+  return PRIORITIES.find((priority) => priority === value);
+}
+
+/** Accepts `#rgb` and `#rrggbb`; the color is used for light and dark themes. */
+function parseColor(value: unknown): CategoryColor | undefined {
+  if (typeof value !== 'string' || !/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) {
+    return undefined;
+  }
+  const hex = value.length === 4 ? value.replace(/[0-9a-f]/gi, '$&$&') : value;
+  return { light: hex, dark: hex };
 }
 
 export interface CategorizerOptions {
@@ -87,6 +131,8 @@ export interface TagMatch {
   owner?: string;
   /** The comment text after the tag and its separator. */
   description: string;
+  /** Length of the tag with its `@`, owner and colon, as in `@TODO(alex):`. */
+  length: number;
 }
 
 export class Categorizer {
@@ -137,14 +183,22 @@ export class Categorizer {
         return undefined;
       }
     }
-    const description = text.slice(whole.length).replace(/^\s*[-\u2013\u2014:]?\s*/u, '');
+    // A dash separates only when it stands alone: `TODO - x`, not `BUG: -1 returned`.
+    const separator = colon === undefined ? /^\s*(?:[-\u2013\u2014]\s+)?/u : /^\s*/;
+    const description = text.slice(whole.length).replace(separator, '');
     return {
       category,
       tag,
       owner: owner?.trim() || undefined,
       description,
+      length: whole.length,
     };
   }
+}
+
+export interface TextRange {
+  start: Position;
+  end: Position;
 }
 
 export interface Annotation {
@@ -159,6 +213,10 @@ export interface Annotation {
   /** From the start of the tag to the end of the annotation's last line. */
   start: Position;
   end: Position;
+  /** End of the tag, including its owner and colon. */
+  tagEnd: Position;
+  /** The annotation's text on each line, without comment markers. */
+  lines: TextRange[];
 }
 
 /**
@@ -174,6 +232,8 @@ export function extractAnnotations(comments: readonly CommentToken[], categorize
     let current: Annotation | undefined;
     for (const line of comment.lines) {
       const match = line.text === '' ? undefined : categorizer.match(line.text);
+      const start = { line: line.line, character: line.character };
+      const end = { line: line.line, character: line.character + line.text.length };
       if (match) {
         current = {
           category: match.category.id,
@@ -181,13 +241,16 @@ export function extractAnnotations(comments: readonly CommentToken[], categorize
           tag: match.tag,
           owner: match.owner,
           text: match.description,
-          start: { line: line.line, character: line.character },
-          end: { line: line.line, character: line.character + line.text.length },
+          start,
+          end,
+          tagEnd: { line: line.line, character: line.character + match.length },
+          lines: [{ start, end }],
         };
         annotations.push(current);
       } else if (current && comment.kind === 'block' && line.text !== '') {
         current.text = current.text === '' ? line.text : `${current.text} ${line.text}`;
-        current.end = { line: line.line, character: line.character + line.text.length };
+        current.end = end;
+        current.lines.push({ start, end });
       } else {
         current = undefined;
       }

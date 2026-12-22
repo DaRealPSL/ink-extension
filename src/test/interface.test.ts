@@ -1,9 +1,9 @@
 import * as assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { analyzeText } from '../core/analyzer';
-import { Categorizer, DEFAULT_CATEGORIES } from '../core/categories';
+import { Categorizer, DEFAULT_CATEGORIES, Priority } from '../core/categories';
 import { CommentIndex, IndexedFile } from '../core/commentIndex';
-import { FileAnnotations, groupByCategory, isFilterActive, visibleFiles } from '../core/explorerModel';
+import { FileAnnotations, groupByCategory, isFilterActive, NO_FILTER, visibleFiles } from '../core/explorerModel';
 import { findAdjacentAnnotation, NavigationOptions } from '../core/navigation';
 import { getLanguageById } from '../core/languages';
 import { computeStatistics } from '../core/statistics';
@@ -39,12 +39,29 @@ describe('visibleFiles', () => {
   });
 
   it('applies the category filter', () => {
-    const filter = { hiddenCategories: new Set(['TODO', 'BUG']) };
+    const filter = { ...NO_FILTER, hiddenCategories: new Set(['TODO', 'BUG']) };
     assert.ok(isFilterActive(filter));
     assert.deepEqual(summary(visibleFiles(files, filter)), [
       ['file:///a.ts', ['a2']],
       ['file:///b.ts', ['b1']],
     ]);
+  });
+});
+
+describe('priority filter', () => {
+  it('hides annotations by priority, alone or combined with categories', () => {
+    const onlyHigh = { ...NO_FILTER, hiddenPriorities: new Set<Priority>(['medium', 'low']) };
+    assert.ok(isFilterActive(onlyHigh));
+    assert.deepEqual(summary(visibleFiles(files, onlyHigh)), [
+      ['file:///a.ts', ['a2']],
+      ['file:///c.ts', ['c1']],
+    ]);
+    const highWithoutBugs = { ...onlyHigh, hiddenCategories: new Set(['BUG']) };
+    assert.deepEqual(summary(visibleFiles(files, highWithoutBugs)), [['file:///a.ts', ['a2']]]);
+  });
+
+  it('is inactive when nothing is hidden', () => {
+    assert.ok(!isFilterActive(NO_FILTER));
   });
 });
 

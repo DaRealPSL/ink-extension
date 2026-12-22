@@ -1,12 +1,14 @@
 /**
  * Extension entry point: wires the comment index, the workspace scanner, the
- * views and the commands together.
+ * views, the editor decorations and the commands together.
  */
 
 import * as vscode from 'vscode';
 import { CommentIndex } from './core/commentIndex';
 import { registerCommands } from './ui/commands';
 import { CommentExplorer } from './ui/commentExplorer';
+import { EditorDecorator } from './ui/editorDecorator';
+import { registerEditingCommands } from './ui/editing';
 import { ExplorerState } from './ui/explorerState';
 import { OverviewView } from './ui/overview';
 import { WorkspaceScanner } from './workspace/scanner';
@@ -32,10 +34,12 @@ export function activate(context: vscode.ExtensionContext): InkApi {
   context.subscriptions.push(
     explorer,
     overview,
+    new EditorDecorator(scanner, context.extensionUri),
     scanner.onDidChangeScanning((scanning) => {
       void vscode.commands.executeCommand('setContext', 'ink.scanning', scanning);
     }),
     ...registerCommands(index, scanner, state),
+    ...registerEditingCommands(scanner),
     vscode.commands.registerCommand('ink.scanWorkspace', () => scanWithProgress(scanner, index, log)),
   );
 

@@ -11,7 +11,7 @@ import { analyzeText } from '../core/analyzer';
 import { Annotation, Categorizer } from '../core/categories';
 import { CommentIndex } from '../core/commentIndex';
 import { GlobSet } from '../core/glob';
-import { LanguageSyntax, getLanguageById, getLanguageForPath, supportedExtensions } from '../core/languages';
+import { LanguageSyntax, getLanguageForPath, resolveLanguage, supportedExtensions } from '../core/languages';
 import { InkConfig, readConfig } from './config';
 
 /** Delay before re-analyzing a document after an edit. */
@@ -57,17 +57,26 @@ export class WorkspaceScanner implements vscode.Disposable {
     return this.config;
   }
 
+  /** Matches keywords according to the current settings. */
+  get currentCategorizer(): Categorizer {
+    return this.categorizer;
+  }
+
   get scanning(): boolean {
     return this.activeScans > 0;
   }
 
   /**
    * Analyzes a document right now, bypassing the index and its debounce.
-   * Returns undefined for unsupported languages.
+   * Returns undefined for unsupported languages and oversized documents.
    */
   analyzeDocument(document: vscode.TextDocument): Annotation[] | undefined {
-    const syntax = getLanguageById(document.languageId) ?? getLanguageForPath(document.uri.path);
-    return syntax ? analyzeText(document.getText(), syntax, this.categorizer).annotations : undefined;
+    const syntax = resolveLanguage(document.languageId, document.uri.path);
+    const text = syntax ? document.getText() : '';
+    if (!syntax || text.length > this.config.scan.maxFileSize) {
+      return undefined;
+    }
+    return analyzeText(text, syntax, this.categorizer).annotations;
   }
 
   /** Starts following document edits, file changes and setting changes. */
@@ -265,7 +274,7 @@ export class WorkspaceScanner implements vscode.Disposable {
 
   private indexDocument(document: vscode.TextDocument): IndexResult {
     const key = document.uri.toString();
-    const syntax = getLanguageById(document.languageId) ?? getLanguageForPath(document.uri.path);
+    const syntax = resolveLanguage(document.languageId, document.uri.path);
     if (document.isClosed || !syntax || !this.isIncluded(document.uri)) {
       this.index.delete(key);
       return 'skipped';

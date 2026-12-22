@@ -1,9 +1,9 @@
 /**
- * Organizes indexed annotations for display: filtering by category, sorting,
- * and grouping by file or by category.
+ * Organizes indexed annotations for display: filtering by category and
+ * priority, sorting, and grouping by file or by category.
  */
 
-import { Annotation } from './categories';
+import { Annotation, Priority } from './categories';
 import { IndexedFile } from './commentIndex';
 import { Position } from './lexer';
 
@@ -12,9 +12,11 @@ export type GroupBy = 'file' | 'category';
 export interface AnnotationFilter {
   /** Category ids to leave out. */
   hiddenCategories: ReadonlySet<string>;
+  /** Priorities to leave out. */
+  hiddenPriorities: ReadonlySet<Priority>;
 }
 
-export const NO_FILTER: AnnotationFilter = { hiddenCategories: new Set() };
+export const NO_FILTER: AnnotationFilter = { hiddenCategories: new Set(), hiddenPriorities: new Set() };
 
 export interface FileAnnotations {
   uri: string;
@@ -34,7 +36,11 @@ export function comparePositions(a: Position, b: Position): number {
 }
 
 export function isFilterActive(filter: AnnotationFilter): boolean {
-  return filter.hiddenCategories.size > 0;
+  return filter.hiddenCategories.size > 0 || filter.hiddenPriorities.size > 0;
+}
+
+export function passesFilter(annotation: Annotation, filter: AnnotationFilter): boolean {
+  return !filter.hiddenCategories.has(annotation.category) && !filter.hiddenPriorities.has(annotation.priority);
 }
 
 /**
@@ -45,7 +51,7 @@ export function visibleFiles(files: readonly IndexedFile[], filter: AnnotationFi
   const result: FileAnnotations[] = [];
   for (const file of files) {
     const annotations = file.annotations
-      .filter((annotation) => !filter.hiddenCategories.has(annotation.category))
+      .filter((annotation) => passesFilter(annotation, filter))
       .sort((a, b) => comparePositions(a.start, b.start));
     if (annotations.length > 0) {
       result.push({ uri: file.uri, annotations });

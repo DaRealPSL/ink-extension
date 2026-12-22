@@ -1,10 +1,10 @@
 /**
  * The Comment Explorer: a tree of the workspace's annotations, grouped by
- * file or by category, honoring the category filter.
+ * file or by category, honoring the annotation filter.
  */
 
 import * as vscode from 'vscode';
-import { Annotation } from '../core/categories';
+import { Annotation, PRIORITIES } from '../core/categories';
 import { CommentIndex } from '../core/commentIndex';
 import { CategoryGroup, FileAnnotations, groupByCategory, isFilterActive, visibleFiles } from '../core/explorerModel';
 import { WorkspaceScanner } from '../workspace/scanner';
@@ -75,7 +75,7 @@ export class CommentExplorer implements vscode.TreeDataProvider<Node>, vscode.Di
         const path = relativePath(uri);
         const folder = path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '';
         const count = String(node.file.annotations.length);
-        item.description = folder ? `${folder} · ${count}` : count;
+        item.description = folder ? `${folder} - ${count}` : count;
         item.iconPath = vscode.ThemeIcon.File;
         item.contextValue = 'file';
         return item;
@@ -87,7 +87,7 @@ export class CommentExplorer implements vscode.TreeDataProvider<Node>, vscode.Di
         item.id = node.id;
         item.description =
           this.state.groupBy === 'file'
-            ? `${annotationTag(annotation)} · line ${displayLine(annotation)}`
+            ? `${annotationTag(annotation)} - line ${displayLine(annotation)}`
             : `line ${displayLine(annotation)}`;
         item.tooltip = annotationTooltip(uri, annotation);
         item.iconPath = categoryIcon(annotation.category);
@@ -146,10 +146,19 @@ export class CommentExplorer implements vscode.TreeDataProvider<Node>, vscode.Di
     const count = files.reduce((sum, file) => sum + file.annotations.length, 0);
     this.view.badge = count > 0 ? { value: count, tooltip: `${count} annotations` } : undefined;
     if (isFilterActive(this.state.filter)) {
-      const shown = this.scanner.currentConfig.categories
-        .filter((c) => !this.state.hiddenCategories.has(c.id))
-        .map((c) => c.id);
-      this.view.description = shown.length > 0 ? `Showing ${shown.join(', ')}` : 'All categories hidden';
+      const { hiddenCategories, hiddenPriorities } = this.state.filter;
+      const categories = this.scanner.currentConfig.categories.map((c) => c.id);
+      const shownCategories = categories.filter((id) => !hiddenCategories.has(id));
+      const shownPriorities = PRIORITIES.filter((priority) => !hiddenPriorities.has(priority));
+      const parts: string[] = [];
+      if (shownCategories.length < categories.length) {
+        parts.push(shownCategories.join(', '));
+      }
+      if (shownPriorities.length < PRIORITIES.length) {
+        parts.push(`${shownPriorities.join(', ')} priority`);
+      }
+      const hidesAll = shownCategories.length === 0 || shownPriorities.length === 0;
+      this.view.description = hidesAll ? 'Everything hidden' : parts.length > 0 ? `Showing ${parts.join(' - ')}` : undefined;
     } else {
       this.view.description = undefined;
     }

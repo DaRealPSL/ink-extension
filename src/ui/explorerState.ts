@@ -1,25 +1,30 @@
 /**
  * View state shared by the Comment Explorer, the Overview and navigation:
- * the grouping mode and the category filter. Persisted per workspace and
+ * the grouping mode and the annotation filter. Persisted per workspace and
  * mirrored into context keys for menu `when` clauses.
  */
 
 import * as vscode from 'vscode';
-import { AnnotationFilter, GroupBy, isFilterActive } from '../core/explorerModel';
+import { Priority } from '../core/categories';
+import { AnnotationFilter, GroupBy, isFilterActive, NO_FILTER } from '../core/explorerModel';
 
 const GROUP_BY_KEY = 'ink.explorer.groupBy';
-const HIDDEN_KEY = 'ink.explorer.hiddenCategories';
+const HIDDEN_CATEGORIES_KEY = 'ink.explorer.hiddenCategories';
+const HIDDEN_PRIORITIES_KEY = 'ink.explorer.hiddenPriorities';
 
 export class ExplorerState implements vscode.Disposable {
   private readonly changed = new vscode.EventEmitter<void>();
   readonly onDidChange = this.changed.event;
 
   private groupByValue: GroupBy;
-  private hidden: Set<string>;
+  private filterValue: AnnotationFilter;
 
   constructor(private readonly memento: vscode.Memento) {
     this.groupByValue = memento.get<GroupBy>(GROUP_BY_KEY) === 'category' ? 'category' : 'file';
-    this.hidden = new Set(memento.get<string[]>(HIDDEN_KEY) ?? []);
+    this.filterValue = {
+      hiddenCategories: new Set(memento.get<string[]>(HIDDEN_CATEGORIES_KEY) ?? []),
+      hiddenPriorities: new Set(memento.get<Priority[]>(HIDDEN_PRIORITIES_KEY) ?? []),
+    };
     this.updateContext();
   }
 
@@ -28,11 +33,7 @@ export class ExplorerState implements vscode.Disposable {
   }
 
   get filter(): AnnotationFilter {
-    return { hiddenCategories: this.hidden };
-  }
-
-  get hiddenCategories(): ReadonlySet<string> {
-    return this.hidden;
+    return this.filterValue;
   }
 
   setGroupBy(groupBy: GroupBy): void {
@@ -43,9 +44,11 @@ export class ExplorerState implements vscode.Disposable {
     }
   }
 
-  setHiddenCategories(categories: Iterable<string>): void {
-    this.hidden = new Set(categories);
-    void this.memento.update(HIDDEN_KEY, [...this.hidden]);
+  /** Replaces the whole filter. Parts left out of `filter` hide nothing. */
+  setFilter(filter: Partial<AnnotationFilter>): void {
+    this.filterValue = { ...NO_FILTER, ...filter };
+    void this.memento.update(HIDDEN_CATEGORIES_KEY, [...this.filterValue.hiddenCategories]);
+    void this.memento.update(HIDDEN_PRIORITIES_KEY, [...this.filterValue.hiddenPriorities]);
     this.fire();
   }
 

@@ -2,11 +2,13 @@
 
 import * as vscode from 'vscode';
 import { CommentIndex } from '../core/commentIndex';
-import { comparePositions, FileAnnotations, visibleFiles } from '../core/explorerModel';
+import { Priority, PRIORITIES } from '../core/categories';
+import { comparePositions, FileAnnotations, passesFilter, visibleFiles } from '../core/explorerModel';
 import { Direction, findAdjacentAnnotation } from '../core/navigation';
+import { computeStatistics } from '../core/statistics';
 import { WorkspaceScanner } from '../workspace/scanner';
 import { ExplorerState } from './explorerState';
-import { annotationLabel, annotationTag, categoryIconId, displayLine, relativePath, revealAnnotation } from './presentation';
+import { annotationLabel, annotationTag, categoryIconId, displayLine, priorityIconId, priorityLabel, relativePath, revealAnnotation } from './presentation';
 
 export function registerCommands(index: CommentIndex, scanner: WorkspaceScanner, state: ExplorerState): vscode.Disposable[] {
   const register = vscode.commands.registerCommand;
@@ -20,13 +22,16 @@ export function registerCommands(index: CommentIndex, scanner: WorkspaceScanner,
 
     register('ink.explorer.groupByFile', () => state.setGroupBy('file')),
     register('ink.explorer.groupByCategory', () => state.setGroupBy('category')),
-    register('ink.explorer.filter', () => pickCategories(index, scanner, state)),
-    register('ink.explorer.editFilter', () => pickCategories(index, scanner, state)),
-    register('ink.explorer.clearFilter', () => state.setHiddenCategories([])),
+    register('ink.explorer.filter', () => pickFilter(index, scanner, state)),
+    register('ink.explorer.editFilter', () => pickFilter(index, scanner, state)),
+    register('ink.explorer.clearFilter', () => state.setFilter({})),
     register('ink.explorer.showOnlyCategory', async (category: string) => {
-      const all = new Set([...scanner.currentConfig.categories.map((c) => c.id), ...state.hiddenCategories]);
-      all.delete(category);
-      state.setHiddenCategories(all);
+      const others = scanner.currentConfig.categories.map((c) => c.id).filter((id) => id !== category);
+      state.setFilter({ hiddenCategories: new Set(others) });
+      await vscode.commands.executeCommand('ink.explorer.focus');
+    }),
+    register('ink.explorer.showOnlyPriority', async (priority: Priority) => {
+      state.setFilter({ hiddenPriorities: new Set(PRIORITIES.filter((p) => p !== priority)) });
       await vscode.commands.executeCommand('ink.explorer.focus');
     }),
   ];
@@ -46,7 +51,7 @@ function currentFiles(index: CommentIndex, scanner: WorkspaceScanner, state: Exp
   }
   const uri = document.uri.toString();
   const annotations = fresh
-    .filter((annotation) => !state.hiddenCategories.has(annotation.category))
+    .filter((annotation) => passesFilter(annotation, state.filter))
     .sort((a, b) => comparePositions(a.start, b.start));
   const others = files.filter((file) => file.uri !== uri);
   if (annotations.length === 0) {
@@ -90,7 +95,7 @@ async function goToAnnotation(index: CommentIndex, scanner: WorkspaceScanner, st
     for (const annotation of file.annotations) {
       items.push({
         label: `$(${categoryIconId(annotation.category)}) ${annotationLabel(annotation)}`,
-        description: `${annotationTag(annotation)} · ${path}:${displayLine(annotation)}`,
+        description: `${annotationTag(annotation)} - ${path}:${displayLine(annotation)}`,
         uri,
         start: annotation.start,
       });
@@ -110,21 +115,40 @@ async function goToAnnotation(index: CommentIndex, scanner: WorkspaceScanner, st
   }
 }
 
-async function pickCategories(index: CommentIndex, scanner: WorkspaceScanner, state: ExplorerState) {
-  const counts = index.statistics().byCategory;
-  const items = scanner.currentConfig.categories.map((category) => ({
-    label: `$(${categoryIconId(category.id)}) ${category.label}`,
-    description: `${category.id} · ${counts[category.id] ?? 0}`,
-    picked: !state.hiddenCategories.has(category.id),
-    id: category.id,
-  }));
+interface FilterPick extends vscode.QuickPickItem {
+  category?: string;
+  priority?: Priority;
+}
+
+async function pickFilter(index: CommentIndex, scanner: WorkspaceScanner, state: ExplorerState) {
+  const { categories } = scanner.currentConfig;
+  const { hiddenCategories, hiddenPriorities } = state.filter;
+  const stats = computeStatistics(index.all(), categories);
+  const items: FilterPick[] = [
+    { label: 'Categories', kind: vscode.QuickPickItemKind.Separator },
+    ...categories.map(({ id, label }) => ({
+      label: `$(${categoryIconId(id)}) ${label}`,
+      description: `${id} - ${stats.byCategory.find((c) => c.category === id)?.count ?? 0}`,
+      picked: !hiddenCategories.has(id),
+      category: id,
+    })),
+    { label: 'Priorities', kind: vscode.QuickPickItemKind.Separator },
+    ...PRIORITIES.map((priority) => ({
+      label: `$(${priorityIconId(priority)}) ${priorityLabel(priority)}`,
+      description: String(stats.byPriority[priority]),
+      picked: !hiddenPriorities.has(priority),
+      priority,
+    })),
+  ];
   const picked = await vscode.window.showQuickPick(items, {
-    title: 'Show Categories',
-    placeHolder: 'Select the categories to show in the Comment Explorer',
+    title: 'Filter Annotations',
+    placeHolder: 'Select the categories and priorities to show in the Comment Explorer',
     canPickMany: true,
   });
   if (picked) {
-    const shown = new Set(picked.map((item) => item.id));
-    state.setHiddenCategories(items.filter((item) => !shown.has(item.id)).map((item) => item.id));
+    state.setFilter({
+      hiddenCategories: new Set(categories.map((c) => c.id).filter((id) => !picked.some((p) => p.category === id))),
+      hiddenPriorities: new Set(PRIORITIES.filter((priority) => !picked.some((p) => p.priority === priority))),
+    });
   }
 }
