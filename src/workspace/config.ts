@@ -1,4 +1,4 @@
-/** Reads Ink's settings from the VS Code configuration. */
+/** Reads Inkmark's settings from the VS Code configuration. */
 
 import * as vscode from 'vscode';
 import { CategoryDefinition, CustomCategoryInput, resolveCategories } from '../core/categories';
@@ -29,7 +29,7 @@ export interface FormatConfig extends FormatOptions {
   onSave: boolean;
 }
 
-export interface InkConfig {
+export interface InkmarkConfig {
   categories: CategoryDefinition[];
   caseSensitive: boolean;
   scan: ScanConfig;
@@ -40,12 +40,12 @@ export interface InkConfig {
   format: FormatConfig;
 }
 
-export function readConfig(scope?: vscode.ConfigurationScope): InkConfig {
-  const ink = vscode.workspace.getConfiguration('ink', scope ?? null);
+export function readConfig(scope?: vscode.ConfigurationScope): InkmarkConfig {
+  const inkmark = vscode.workspace.getConfiguration('inkmark', scope ?? null);
   const filesExclude = vscode.workspace.getConfiguration('files', scope ?? null).get<Record<string, unknown>>('exclude') ?? {};
 
   const exclude = [
-    ...stringArray(ink.get('scan.exclude')),
+    ...stringArray(inkmark.get('scan.exclude')),
     ...Object.entries(filesExclude)
       .filter(([, enabled]) => enabled === true)
       .map(([glob]) => glob),
@@ -53,36 +53,36 @@ export function readConfig(scope?: vscode.ConfigurationScope): InkConfig {
 
   return {
     categories: resolveCategories(
-      arrayOf<CustomCategoryInput>(ink.get('categories.custom')),
-      stringArray(ink.get('categories.disabled')),
-      { priorities: record(ink.get('categories.priorities')), colors: record(ink.get('categories.colors')) },
+      arrayOf<CustomCategoryInput>(inkmark.get('categories.custom')),
+      stringArray(inkmark.get('categories.disabled')),
+      { priorities: record(inkmark.get('categories.priorities')), colors: record(inkmark.get('categories.colors')) },
     ),
-    caseSensitive: ink.get<boolean>('categories.caseSensitive') === true,
+    caseSensitive: inkmark.get<boolean>('categories.caseSensitive') === true,
     scan: {
-      onStartup: ink.get<boolean>('scan.onStartup') !== false,
+      onStartup: inkmark.get<boolean>('scan.onStartup') !== false,
       exclude: [...new Set(exclude)],
-      maxFileSize: positiveNumber(ink.get('scan.maxFileSize'), 1024 * 1024),
-      maxFiles: positiveNumber(ink.get('scan.maxFiles'), 20000),
+      maxFileSize: positiveNumber(inkmark.get('scan.maxFileSize'), 1024 * 1024),
+      maxFiles: positiveNumber(inkmark.get('scan.maxFiles'), 20000),
     },
     navigation: {
-      wrap: ink.get<boolean>('navigation.wrap') !== false,
-      acrossFiles: ink.get<boolean>('navigation.acrossFiles') === true,
+      wrap: inkmark.get<boolean>('navigation.wrap') !== false,
+      acrossFiles: inkmark.get<boolean>('navigation.acrossFiles') === true,
     },
     decorations: {
       highlight:
-        ink.get<boolean>('highlight.enabled') === false ? 'off' : ink.get('highlight.scope') === 'comment' ? 'comment' : 'tag',
-      inline: indicatorLevel(ink.get('indicators.inline'), 'high'),
-      gutter: indicatorLevel(ink.get('indicators.gutter'), 'all'),
+        inkmark.get<boolean>('highlight.enabled') === false ? 'off' : inkmark.get('highlight.scope') === 'comment' ? 'comment' : 'tag',
+      inline: indicatorLevel(inkmark.get('indicators.inline'), 'high'),
+      gutter: indicatorLevel(inkmark.get('indicators.gutter'), 'all'),
     },
     tagStyle: {
-      bold: ink.get<boolean>('highlight.bold') !== false,
-      background: ink.get<boolean>('highlight.background') !== false,
-      overviewRuler: ink.get<boolean>('highlight.overviewRuler') !== false,
+      bold: inkmark.get<boolean>('highlight.bold') !== false,
+      background: inkmark.get<boolean>('highlight.background') !== false,
+      overviewRuler: inkmark.get<boolean>('highlight.overviewRuler') !== false,
     },
-    templates: resolveTemplates(arrayOf<CustomTemplateInput>(ink.get('templates.custom'))),
+    templates: resolveTemplates(arrayOf<CustomTemplateInput>(inkmark.get('templates.custom'))),
     format: {
-      annotations: ink.get<boolean>('format.annotations') !== false,
-      onSave: ink.get<boolean>('format.onSave') === true,
+      annotations: inkmark.get<boolean>('format.annotations') !== false,
+      onSave: inkmark.get<boolean>('format.onSave') === true,
     },
   };
 }

@@ -8,9 +8,9 @@ import * as vscode from 'vscode';
 import { Priority } from '../core/categories';
 import { AnnotationFilter, GroupBy, isFilterActive, NO_FILTER } from '../core/explorerModel';
 
-const GROUP_BY_KEY = 'ink.explorer.groupBy';
-const HIDDEN_CATEGORIES_KEY = 'ink.explorer.hiddenCategories';
-const HIDDEN_PRIORITIES_KEY = 'ink.explorer.hiddenPriorities';
+const GROUP_BY_KEY = 'inkmark.explorer.groupBy';
+const HIDDEN_CATEGORIES_KEY = 'inkmark.explorer.hiddenCategories';
+const HIDDEN_PRIORITIES_KEY = 'inkmark.explorer.hiddenPriorities';
 
 export class ExplorerState implements vscode.Disposable {
   private readonly changed = new vscode.EventEmitter<void>();
@@ -62,7 +62,7 @@ export class ExplorerState implements vscode.Disposable {
   }
 
   private updateContext(): void {
-    void vscode.commands.executeCommand('setContext', 'ink.groupBy', this.groupByValue);
-    void vscode.commands.executeCommand('setContext', 'ink.filterActive', isFilterActive(this.filter));
+    void vscode.commands.executeCommand('setContext', 'inkmark.groupBy', this.groupByValue);
+    void vscode.commands.executeCommand('setContext', 'inkmark.filterActive', isFilterActive(this.filter));
   }
 }

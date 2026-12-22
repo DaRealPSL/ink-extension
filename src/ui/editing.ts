@@ -9,18 +9,18 @@ import { findInsertPoint, renderAnnotation, renderTemplate } from '../core/templ
 import { WorkspaceScanner } from '../workspace/scanner';
 import { categoryIconId } from './presentation';
 
-const EXTENSION_ID = 'darealpsl.ink';
+const EXTENSION_ID = 'darealpsl.inkmark';
 
 export function registerEditingCommands(scanner: WorkspaceScanner): vscode.Disposable[] {
   const register = vscode.commands.registerCommand;
   return [
-    register('ink.insertAnnotation', (args?: { category?: unknown }) => insertAnnotation(scanner, args?.category)),
+    register('inkmark.insertAnnotation', (args?: { category?: unknown }) => insertAnnotation(scanner, args?.category)),
     ...DEFAULT_CATEGORIES.map(({ id }) =>
-      register(`ink.insert.${id.toLowerCase()}`, () => insertAnnotation(scanner, id)),
+      register(`inkmark.insert.${id.toLowerCase()}`, () => insertAnnotation(scanner, id)),
     ),
-    register('ink.insertTemplate', (args?: { name?: unknown }) => insertTemplate(scanner, args?.name)),
-    register('ink.formatComments', () => formatActiveEditor(scanner)),
-    register('ink.configureShortcuts', () =>
+    register('inkmark.insertTemplate', (args?: { name?: unknown }) => insertTemplate(scanner, args?.name)),
+    register('inkmark.formatComments', () => formatActiveEditor(scanner)),
+    register('inkmark.configureShortcuts', () =>
       vscode.commands.executeCommand('workbench.action.openGlobalKeybindings', `@ext:${EXTENSION_ID}`),
     ),
     vscode.workspace.onWillSaveTextDocument((event) => {
@@ -36,12 +36,12 @@ export function registerEditingCommands(scanner: WorkspaceScanner): vscode.Dispo
 function activeTarget(): { editor: vscode.TextEditor; syntax: LanguageSyntax } | undefined {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
-    void vscode.window.showInformationMessage('Ink: Open a file first.');
+    void vscode.window.showInformationMessage('Inkmark: Open a file first.');
     return undefined;
   }
   const syntax = resolveLanguage(editor.document.languageId, editor.document.uri.path);
   if (!syntax) {
-    void vscode.window.showInformationMessage(`Ink: Comments in ${editor.document.languageId} files are not supported yet.`);
+    void vscode.window.showInformationMessage(`Inkmark: Comments in ${editor.document.languageId} files are not supported yet.`);
     return undefined;
   }
   return { editor, syntax };
@@ -56,7 +56,7 @@ async function insertAnnotation(scanner: WorkspaceScanner, id: unknown): Promise
   const { categories } = scanner.currentConfig;
   let category = categories.find((c) => c.id === id);
   if (!category && id !== undefined) {
-    void vscode.window.showInformationMessage(`Ink: There is no enabled category "${String(id)}".`);
+    void vscode.window.showInformationMessage(`Inkmark: There is no enabled category "${String(id)}".`);
     return;
   }
   category ??= (
@@ -83,7 +83,7 @@ async function insertTemplate(scanner: WorkspaceScanner, name: unknown): Promise
   const { templates } = scanner.currentConfig;
   let template = templates.find((t) => t.name === name);
   if (!template && name !== undefined) {
-    void vscode.window.showInformationMessage(`Ink: There is no template "${String(name)}".`);
+    void vscode.window.showInformationMessage(`Inkmark: There is no template "${String(name)}".`);
     return;
   }
   template ??= (
@@ -114,7 +114,7 @@ async function formatActiveEditor(scanner: WorkspaceScanner): Promise<void> {
   const { document } = editor;
   const all = formatEdits(document, scanner);
   if (!all) {
-    void vscode.window.showInformationMessage('Ink: This file is larger than ink.scan.maxFileSize.');
+    void vscode.window.showInformationMessage('Inkmark: This file is larger than inkmark.scan.maxFileSize.');
     return;
   }
   const selections = editor.selections.filter((selection) => !selection.isEmpty);
@@ -126,7 +126,7 @@ async function formatActiveEditor(scanner: WorkspaceScanner): Promise<void> {
     await editor.edit((builder) => edits.forEach((edit) => builder.replace(edit.range, edit.newText)));
   }
   const result = edits.length === 0 ? 'Comments are already formatted' : `Formatted ${edits.length} comment${edits.length === 1 ? '' : 's'}`;
-  vscode.window.setStatusBarMessage(`Ink: ${result}`, 3000);
+  vscode.window.setStatusBarMessage(`Inkmark: ${result}`, 3000);
 }
 
 /** Returns undefined for unsupported languages and oversized documents. */

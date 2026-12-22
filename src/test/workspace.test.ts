@@ -95,7 +95,7 @@ describe('package.json', () => {
     const manifest = JSON.parse(
       await (await import('node:fs/promises')).readFile(`${__dirname}/../../package.json`, 'utf8'),
     );
-    const exclude: string[] = manifest.contributes.configuration.properties['ink.scan.exclude'].default;
+    const exclude: string[] = manifest.contributes.configuration.properties['inkmark.scan.exclude'].default;
     const set = new GlobSet(exclude);
     assert.ok(set.matches('node_modules/lib/index.js'));
     assert.ok(set.matches('target/debug/build.rs'));

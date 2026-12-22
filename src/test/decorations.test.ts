@@ -92,7 +92,7 @@ describe('manifest', () => {
 
   it('offers every built-in category in the priority and color settings', () => {
     const ids = DEFAULT_CATEGORIES.map((c) => c.id);
-    for (const setting of ['ink.categories.priorities', 'ink.categories.colors']) {
+    for (const setting of ['inkmark.categories.priorities', 'inkmark.categories.colors']) {
       assert.deepEqual(Object.keys(contributes.configuration.properties[setting].properties), ids);
     }
   });

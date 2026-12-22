@@ -1,5 +1,5 @@
 /**
- * Comment and string syntax for every language Ink understands.
+ * Comment and string syntax for every language Inkmark understands.
  *
  * The lexer needs to know about strings as well as comments: a `//` inside a
  * string literal is not a comment. Each language describes its delimiters
@@ -24,7 +24,7 @@ export interface StringSyntax {
 }
 
 export interface LanguageSyntax {
-  /** Stable identifier used inside Ink. */
+  /** Stable identifier used inside Inkmark. */
   id: string;
   /** Human-readable name. */
   name: string;
@@ -186,7 +186,7 @@ export function resolveLanguage(languageId: string, path: string): LanguageSynta
   return getLanguageById(languageId) ?? getLanguageForPath(path);
 }
 
-/** Every file extension Ink can scan, without the leading dot. */
+/** Every file extension Inkmark can scan, without the leading dot. */
 export function supportedExtensions(): string[] {
   return [...byExtension.keys()].map((extension) => extension.slice(1));
 }

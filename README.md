@@ -1,10 +1,10 @@
-# Ink
+# Inkmark
 
 **A better way to work with code comments.**
 
-Ink is a Visual Studio Code extension designed to improve how developers write, organize, navigate, and manage code comments.
+Inkmark is a Visual Studio Code extension designed to improve how developers write, organize, navigate, and manage code comments.
 
-From simple TODO annotations to project-wide comment management, Ink aims to make comments more useful, discoverable, and consistent throughout your development workflow.
+From simple TODO annotations to project-wide comment management, Inkmark aims to make comments more useful, discoverable, and consistent throughout your development workflow.
 
 ## Overview
 
@@ -12,7 +12,7 @@ Code comments are an essential part of software development, but managing them a
 
 Important TODOs get buried, temporary workarounds become permanent, and useful explanations become difficult to locate.
 
-Ink addresses these problems by providing a centralized toolkit for working with code comments directly inside Visual Studio Code.
+Inkmark addresses these problems by providing a centralized toolkit for working with code comments directly inside Visual Studio Code.
 
 The goal is simple: make comments a more effective part of the development process without getting in the developer's way.
 
@@ -72,7 +72,7 @@ Additional functionality designed to improve everyday development workflows.
 
 ## Supported Languages
 
-Ink is intended to support a broad range of programming languages.
+Inkmark is intended to support a broad range of programming languages.
 
 Initial development priorities include:
 
@@ -92,7 +92,7 @@ Language support and comment parsing capabilities may vary depending on the impl
 
 ## Interface
 
-Ink integrates directly into Visual Studio Code, providing a dedicated interface for discovering and managing workspace comments.
+Inkmark integrates directly into Visual Studio Code, providing a dedicated interface for discovering and managing workspace comments.
 
 The intended interface consists of:
 
@@ -103,7 +103,7 @@ The intended interface consists of:
 
 ## Configuration
 
-Ink is designed with customization in mind.
+Inkmark is designed with customization in mind.
 
 Planned configuration options include:
 
@@ -120,10 +120,10 @@ Configuration will be accessible through the standard Visual Studio Code setting
 
 ### Comment Templates
 
-Add your own templates with `ink.templates.custom`. Write only the text: Ink adds the comment markers for the language you are in. Templates support VS Code [snippet syntax](https://code.visualstudio.com/docs/editor/userdefinedsnippets#_snippet-syntax).
+Add your own templates with `inkmark.templates.custom`. Write only the text: Inkmark adds the comment markers for the language you are in. Templates support VS Code [snippet syntax](https://code.visualstudio.com/docs/editor/userdefinedsnippets#_snippet-syntax).
 
 ```json
-"ink.templates.custom": [
+"inkmark.templates.custom": [
   { "name": "Performance", "body": ["NOTE: ${1:what is slow}", "Measured: ${2:result}"] }
 ]
 ```
@@ -141,15 +141,15 @@ Press `Ctrl+Alt+K` (`Cmd+Alt+K` on macOS), release it, then press:
 | `N` / `P` | Go to Next / Previous Annotation |
 | `G` | Go to Annotation |
 
-Run **Ink: Configure Keyboard Shortcuts** to change them. You can also bind a key to one category or template in `keybindings.json`:
+Run **Inkmark: Configure Keyboard Shortcuts** to change them. You can also bind a key to one category or template in `keybindings.json`:
 
 ```json
-{ "key": "ctrl+alt+r", "command": "ink.insertAnnotation", "args": { "category": "REVIEW" }, "when": "editorTextFocus" }
+{ "key": "ctrl+alt+r", "command": "inkmark.insertAnnotation", "args": { "category": "REVIEW" }, "when": "editorTextFocus" }
 ```
 
 ## Technology Stack
 
-Ink is developed using the following technologies:
+Inkmark is developed using the following technologies:
 
 - **TypeScript** — Primary development language.
 - **Visual Studio Code Extension API** — Editor integration and extension functionality.
@@ -191,7 +191,7 @@ Open the project in Visual Studio Code:
 code .
 ```
 
-Press `F5` to launch an Extension Development Host with Ink loaded.
+Press `F5` to launch an Extension Development Host with Inkmark loaded.
 
 ### Building
 
@@ -219,7 +219,7 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the source is organized
 
 ## Roadmap
 
-Ink is intended to evolve into a comprehensive comment management toolkit.
+Inkmark is intended to evolve into a comprehensive comment management toolkit.
 
 ### Foundation
 - [x] Establish the extension architecture.
@@ -256,7 +256,7 @@ Ink is intended to evolve into a comprehensive comment management toolkit.
 
 ## Design Principles
 
-Ink follows a few core principles:
+Inkmark follows a few core principles:
 
 **1. Developer Experience First**
 
@@ -268,7 +268,7 @@ Visual enhancements should remain useful without overwhelming the editor.
 
 **3. Customizable**
 
-Developers should be able to adapt Ink to their personal preferences and coding conventions.
+Developers should be able to adapt Inkmark to their personal preferences and coding conventions.
 
 **4. Performance Conscious**
 
@@ -276,13 +276,13 @@ Workspace scanning and editor decorations should remain efficient, including in 
 
 **5. Native Integration**
 
-Ink should feel like a natural extension of Visual Studio Code rather than a separate application.
+Inkmark should feel like a natural extension of Visual Studio Code rather than a separate application.
 
 ## Contributing
 
 Contributions, suggestions, and bug reports are welcome.
 
-If you encounter an issue or have an idea for improving Ink, consider opening a GitHub issue.
+If you encounter an issue or have an idea for improving Inkmark, consider opening a GitHub issue.
 
 When contributing code, please aim to:
 

@@ -13,26 +13,26 @@ import { annotationLabel, annotationTag, categoryIconId, displayLine, priorityIc
 export function registerCommands(index: CommentIndex, scanner: WorkspaceScanner, state: ExplorerState): vscode.Disposable[] {
   const register = vscode.commands.registerCommand;
   return [
-    register('ink.openAnnotation', (uri: string, line: number, character: number) =>
+    register('inkmark.openAnnotation', (uri: string, line: number, character: number) =>
       revealAnnotation(vscode.Uri.parse(uri), { start: { line, character } }),
     ),
-    register('ink.nextAnnotation', () => navigate('next', index, scanner, state)),
-    register('ink.previousAnnotation', () => navigate('previous', index, scanner, state)),
-    register('ink.goToAnnotation', () => goToAnnotation(index, scanner, state)),
+    register('inkmark.nextAnnotation', () => navigate('next', index, scanner, state)),
+    register('inkmark.previousAnnotation', () => navigate('previous', index, scanner, state)),
+    register('inkmark.goToAnnotation', () => goToAnnotation(index, scanner, state)),
 
-    register('ink.explorer.groupByFile', () => state.setGroupBy('file')),
-    register('ink.explorer.groupByCategory', () => state.setGroupBy('category')),
-    register('ink.explorer.filter', () => pickFilter(index, scanner, state)),
-    register('ink.explorer.editFilter', () => pickFilter(index, scanner, state)),
-    register('ink.explorer.clearFilter', () => state.setFilter({})),
-    register('ink.explorer.showOnlyCategory', async (category: string) => {
+    register('inkmark.explorer.groupByFile', () => state.setGroupBy('file')),
+    register('inkmark.explorer.groupByCategory', () => state.setGroupBy('category')),
+    register('inkmark.explorer.filter', () => pickFilter(index, scanner, state)),
+    register('inkmark.explorer.editFilter', () => pickFilter(index, scanner, state)),
+    register('inkmark.explorer.clearFilter', () => state.setFilter({})),
+    register('inkmark.explorer.showOnlyCategory', async (category: string) => {
       const others = scanner.currentConfig.categories.map((c) => c.id).filter((id) => id !== category);
       state.setFilter({ hiddenCategories: new Set(others) });
-      await vscode.commands.executeCommand('ink.explorer.focus');
+      await vscode.commands.executeCommand('inkmark.explorer.focus');
     }),
-    register('ink.explorer.showOnlyPriority', async (priority: Priority) => {
+    register('inkmark.explorer.showOnlyPriority', async (priority: Priority) => {
       state.setFilter({ hiddenPriorities: new Set(PRIORITIES.filter((p) => p !== priority)) });
-      await vscode.commands.executeCommand('ink.explorer.focus');
+      await vscode.commands.executeCommand('inkmark.explorer.focus');
     }),
   ];
 }
@@ -76,7 +76,7 @@ async function navigate(direction: Direction, index: CommentIndex, scanner: Work
     acrossFiles: options.acrossFiles || !editor,
   });
   if (!target) {
-    vscode.window.setStatusBarMessage(`Ink: No ${direction} annotation`, 3000);
+    vscode.window.setStatusBarMessage(`Inkmark: No ${direction} annotation`, 3000);
     return;
   }
   await revealAnnotation(vscode.Uri.parse(target.uri), target.annotation);
@@ -102,7 +102,7 @@ async function goToAnnotation(index: CommentIndex, scanner: WorkspaceScanner, st
     }
   }
   if (items.length === 0) {
-    void vscode.window.showInformationMessage('Ink: No annotations found.');
+    void vscode.window.showInformationMessage('Inkmark: No annotations found.');
     return;
   }
   const picked = await vscode.window.showQuickPick(items, {

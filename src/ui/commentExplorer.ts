@@ -32,7 +32,7 @@ export class CommentExplorer implements vscode.TreeDataProvider<Node>, vscode.Di
     private readonly scanner: WorkspaceScanner,
     private readonly state: ExplorerState,
   ) {
-    this.view = vscode.window.createTreeView('ink.explorer', { treeDataProvider: this, showCollapseAll: true });
+    this.view = vscode.window.createTreeView('inkmark.explorer', { treeDataProvider: this, showCollapseAll: true });
     this.disposables.push(
       this.view,
       this.changed,
@@ -93,7 +93,7 @@ export class CommentExplorer implements vscode.TreeDataProvider<Node>, vscode.Di
         item.iconPath = categoryIcon(annotation.category);
         item.contextValue = 'annotation';
         item.command = {
-          command: 'ink.openAnnotation',
+          command: 'inkmark.openAnnotation',
           title: 'Open Annotation',
           arguments: [node.uri, annotation.start.line, annotation.start.character],
         };

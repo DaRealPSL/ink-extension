@@ -5,7 +5,7 @@ import { LanguageSyntax } from './languages';
 import { CommentToken, detectComments } from './lexer';
 
 export interface FileAnalysis {
-  /** Ink language id, see `LanguageSyntax.id`. */
+  /** Inkmark language id, see `LanguageSyntax.id`. */
   language: string;
   comments: CommentToken[];
   annotations: Annotation[];

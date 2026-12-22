@@ -12,7 +12,7 @@ import { Annotation, Categorizer } from '../core/categories';
 import { CommentIndex } from '../core/commentIndex';
 import { GlobSet } from '../core/glob';
 import { LanguageSyntax, getLanguageForPath, resolveLanguage, supportedExtensions } from '../core/languages';
-import { InkConfig, readConfig } from './config';
+import { InkmarkConfig, readConfig } from './config';
 
 /** Delay before re-analyzing a document after an edit. */
 const EDIT_DEBOUNCE_MS = 300;
@@ -34,7 +34,7 @@ export interface ScanSummary {
 type IndexResult = 'indexed' | 'skipped';
 
 export class WorkspaceScanner implements vscode.Disposable {
-  private config!: InkConfig;
+  private config!: InkmarkConfig;
   private categorizer!: Categorizer;
   private excluded!: GlobSet;
   private generation = 0;
@@ -43,7 +43,7 @@ export class WorkspaceScanner implements vscode.Disposable {
   private readonly decoder = new TextDecoder('utf-8');
   private activeScans = 0;
   private readonly scanningEmitter = new vscode.EventEmitter<boolean>();
-  private readonly configEmitter = new vscode.EventEmitter<InkConfig>();
+  private readonly configEmitter = new vscode.EventEmitter<InkmarkConfig>();
   /** Fires `true` when a full scan starts and `false` when the last one ends. */
   readonly onDidChangeScanning = this.scanningEmitter.event;
   /** Fires after settings changed and the categories were rebuilt. */
@@ -53,7 +53,7 @@ export class WorkspaceScanner implements vscode.Disposable {
     this.applyConfig();
   }
 
-  get currentConfig(): InkConfig {
+  get currentConfig(): InkmarkConfig {
     return this.config;
   }
 
@@ -103,10 +103,10 @@ export class WorkspaceScanner implements vscode.Disposable {
       vscode.workspace.onDidChangeWorkspaceFolders(() => void this.scanWorkspace()),
       vscode.workspace.onDidChangeConfiguration((event) => {
         const rescan =
-          event.affectsConfiguration('ink.categories') ||
-          event.affectsConfiguration('ink.scan') ||
+          event.affectsConfiguration('inkmark.categories') ||
+          event.affectsConfiguration('inkmark.scan') ||
           event.affectsConfiguration('files.exclude');
-        if (rescan || event.affectsConfiguration('ink')) {
+        if (rescan || event.affectsConfiguration('inkmark')) {
           this.applyConfig();
           this.configEmitter.fire(this.config);
         }
@@ -162,7 +162,7 @@ export class WorkspaceScanner implements vscode.Disposable {
     }
     const uris = found.filter((uri) => this.isIncluded(uri));
     if (found.length >= this.config.scan.maxFiles) {
-      this.log.warn(`Workspace scan stopped at ink.scan.maxFiles (${this.config.scan.maxFiles}) files.`);
+      this.log.warn(`Workspace scan stopped at inkmark.scan.maxFiles (${this.config.scan.maxFiles}) files.`);
     }
 
     // Drop files that disappeared or became excluded since the last scan.

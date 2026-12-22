@@ -1,6 +1,6 @@
 # Architecture
 
-Ink is split into a **core** that knows nothing about VS Code, a **workspace**
+Inkmark is split into a **core** that knows nothing about VS Code, a **workspace**
 layer that keeps the core's index current, and a **ui** layer with the views
 and commands. The core can be tested with plain Node.js; only the workspace
 layer, the ui layer and the entry point import the `vscode` module.
@@ -22,7 +22,7 @@ src/
        templates.ts      Comment templates, and where to insert new comments
        formatter.ts      Comment formatting, as a list of text edits
    workspace/            VS Code integration
-       config.ts         Reads `ink.*` settings
+       config.ts         Reads `inkmark.*` settings
        scanner.ts        Full workspace scan and incremental updates
    ui/                   Views and commands
        explorerState.ts  Grouping mode and annotation filter, persisted per workspace
@@ -62,9 +62,9 @@ src/
    - setting changes rebuild the categories and trigger a rescan.
 6. **Interface** — the views refresh from index change events (debounced, so a
    full scan causes one refresh rather than one per file):
-   - the **Comment Explorer** (`ink.explorer`) lists annotations grouped by file
+   - the **Comment Explorer** (`inkmark.explorer`) lists annotations grouped by file
      or by category, honoring the filter in `ExplorerState`;
-   - the **Overview** (`ink.overview`) shows counts by category, priority,
+   - the **Overview** (`inkmark.overview`) shows counts by category, priority,
      owner and file; clicking a category or priority shows only that one in the
      explorer;
    - the **editor decorator** draws what `planDecorations` returns for each
@@ -100,16 +100,16 @@ feature flag and handle it in `lexer.ts`. Add tests to
 categories in this order, each step overriding the one before:
 
 1. the built-in defaults;
-2. `ink.categories.custom`, which adds categories or changes the given fields
+2. `inkmark.categories.custom`, which adds categories or changes the given fields
    of built-in ones. New categories default to medium priority;
-3. `ink.categories.priorities` and `ink.categories.colors`, keyed by category
+3. `inkmark.categories.priorities` and `inkmark.categories.colors`, keyed by category
    id, which work for built-in and custom categories alike.
 
 ```json
 {
-  "ink.categories.custom": [{ "id": "REVIEW", "keywords": ["REVIEW", "CR"], "priority": "high", "color": "#d946ef" }],
-  "ink.categories.priorities": { "TODO": "low" },
-  "ink.categories.colors": { "TODO": "#3b82f6" }
+  "inkmark.categories.custom": [{ "id": "REVIEW", "keywords": ["REVIEW", "CR"], "priority": "high", "color": "#d946ef" }],
+  "inkmark.categories.priorities": { "TODO": "low" },
+  "inkmark.categories.colors": { "TODO": "#3b82f6" }
 }
 ```
 
@@ -117,39 +117,39 @@ categories in this order, each step overriding the one before:
 
 | Setting | Default | Purpose |
 |---|---|---|
-| `ink.categories.custom` | `[]` | Extra categories, or changes to built-in ones. |
-| `ink.categories.disabled` | `[]` | Built-in category ids to ignore. |
-| `ink.categories.priorities` | `{}` | Priority per category id: `high`, `medium` or `low`. |
-| `ink.categories.colors` | `{}` | Highlight color per category id, as `#rgb` or `#rrggbb`. |
-| `ink.categories.caseSensitive` | `false` | Match keywords only in their configured casing. |
-| `ink.scan.onStartup` | `true` | Scan the workspace when the extension starts. |
-| `ink.scan.exclude` | dependency and build folders | Globs to skip, in addition to `files.exclude`. |
-| `ink.scan.maxFileSize` | `1048576` | Skip larger files (bytes). |
-| `ink.scan.maxFiles` | `20000` | Maximum files per scan. |
-| `ink.navigation.wrap` | `true` | Continue from the other end when there is no next or previous annotation. |
-| `ink.navigation.acrossFiles` | `false` | Let next/previous continue into other files. |
-| `ink.highlight.enabled` | `true` | Highlight annotations in the editor. |
-| `ink.highlight.scope` | `tag` | Highlight the `tag` alone, or the whole `comment` text. |
-| `ink.highlight.bold` | `true` | Bold tags. |
-| `ink.highlight.background` | `true` | Tinted background behind tags. |
-| `ink.highlight.overviewRuler` | `true` | Mark tags in the scrollbar. |
-| `ink.indicators.inline` | `high` | Category and priority after the line: `off`, `high` or `all`. |
-| `ink.indicators.gutter` | `all` | Priority icon next to the line number: `off`, `high` or `all`. |
-| `ink.templates.custom` | `[]` | Extra comment templates, or replacements for built-in ones by `name`. |
-| `ink.format.annotations` | `true` | Also write annotations as `TAG(owner): text` when formatting. |
-| `ink.format.onSave` | `false` | Format comments when a file is saved. |
+| `inkmark.categories.custom` | `[]` | Extra categories, or changes to built-in ones. |
+| `inkmark.categories.disabled` | `[]` | Built-in category ids to ignore. |
+| `inkmark.categories.priorities` | `{}` | Priority per category id: `high`, `medium` or `low`. |
+| `inkmark.categories.colors` | `{}` | Highlight color per category id, as `#rgb` or `#rrggbb`. |
+| `inkmark.categories.caseSensitive` | `false` | Match keywords only in their configured casing. |
+| `inkmark.scan.onStartup` | `true` | Scan the workspace when the extension starts. |
+| `inkmark.scan.exclude` | dependency and build folders | Globs to skip, in addition to `files.exclude`. |
+| `inkmark.scan.maxFileSize` | `1048576` | Skip larger files (bytes). |
+| `inkmark.scan.maxFiles` | `20000` | Maximum files per scan. |
+| `inkmark.navigation.wrap` | `true` | Continue from the other end when there is no next or previous annotation. |
+| `inkmark.navigation.acrossFiles` | `false` | Let next/previous continue into other files. |
+| `inkmark.highlight.enabled` | `true` | Highlight annotations in the editor. |
+| `inkmark.highlight.scope` | `tag` | Highlight the `tag` alone, or the whole `comment` text. |
+| `inkmark.highlight.bold` | `true` | Bold tags. |
+| `inkmark.highlight.background` | `true` | Tinted background behind tags. |
+| `inkmark.highlight.overviewRuler` | `true` | Mark tags in the scrollbar. |
+| `inkmark.indicators.inline` | `high` | Category and priority after the line: `off`, `high` or `all`. |
+| `inkmark.indicators.gutter` | `all` | Priority icon next to the line number: `off`, `high` or `all`. |
+| `inkmark.templates.custom` | `[]` | Extra comment templates, or replacements for built-in ones by `name`. |
+| `inkmark.format.annotations` | `true` | Also write annotations as `TAG(owner): text` when formatting. |
+| `inkmark.format.onSave` | `false` | Format comments when a file is saved. |
 
 ## Commands
 
 | Command | Purpose |
 |---|---|
-| `Ink: Scan Workspace Comments` | Rescan every file. |
-| `Ink: Go to Next Annotation` / `Go to Previous Annotation` | Move the cursor between annotations. |
-| `Ink: Go to Annotation...` | Search all annotations by text, tag or file and jump to one. |
-| `Ink: Group by File` / `Group by Category` | Change how the Comment Explorer is organized. |
-| `Ink: Filter Annotations...` / `Clear Filter` | Choose which categories and priorities the explorer and navigation show. |
-| `Ink: Insert Annotation...` | Pick a category and insert its tag. Takes `{ "category": "ID" }` in a keybinding. |
-| `Ink: Insert TODO`, `Insert FIXME`, ... | Insert the tag of one built-in category. |
-| `Ink: Insert Comment Template...` | Pick a template and insert it. Takes `{ "name": "Template" }` in a keybinding. |
-| `Ink: Format Comments` | Format the comments in the selection, or in the whole file. |
-| `Ink: Configure Keyboard Shortcuts` | Open VS Code's shortcut editor on Ink's commands. |
+| `Inkmark: Scan Workspace Comments` | Rescan every file. |
+| `Inkmark: Go to Next Annotation` / `Go to Previous Annotation` | Move the cursor between annotations. |
+| `Inkmark: Go to Annotation...` | Search all annotations by text, tag or file and jump to one. |
+| `Inkmark: Group by File` / `Group by Category` | Change how the Comment Explorer is organized. |
+| `Inkmark: Filter Annotations...` / `Clear Filter` | Choose which categories and priorities the explorer and navigation show. |
+| `Inkmark: Insert Annotation...` | Pick a category and insert its tag. Takes `{ "category": "ID" }` in a keybinding. |
+| `Inkmark: Insert TODO`, `Insert FIXME`, ... | Insert the tag of one built-in category. |
+| `Inkmark: Insert Comment Template...` | Pick a template and insert it. Takes `{ "name": "Template" }` in a keybinding. |
+| `Inkmark: Format Comments` | Format the comments in the selection, or in the whole file. |
+| `Inkmark: Configure Keyboard Shortcuts` | Open VS Code's shortcut editor on Inkmark's commands. |

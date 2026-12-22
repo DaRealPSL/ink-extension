@@ -32,7 +32,7 @@ export class OverviewView implements vscode.TreeDataProvider<Entry>, vscode.Disp
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly index: CommentIndex, private readonly scanner: WorkspaceScanner) {
-    const view = vscode.window.createTreeView('ink.overview', { treeDataProvider: this });
+    const view = vscode.window.createTreeView('inkmark.overview', { treeDataProvider: this });
     this.disposables.push(
       view,
       this.changed,
@@ -111,7 +111,7 @@ function buildEntries(stats: WorkspaceStatistics): Entry[] {
         description: `${count}${percent(count)}`,
         tooltip: `Show only ${label} in the Comment Explorer`,
         icon: categoryIcon(category),
-        command: { command: 'ink.explorer.showOnlyCategory', title: 'Show Only Category', arguments: [category] },
+        command: { command: 'inkmark.explorer.showOnlyCategory', title: 'Show Only Category', arguments: [category] },
       })),
     },
     {
@@ -123,7 +123,7 @@ function buildEntries(stats: WorkspaceStatistics): Entry[] {
         description: `${stats.byPriority[priority]}${percent(stats.byPriority[priority])}`,
         tooltip: `Show only ${priority} priority in the Comment Explorer`,
         icon: new vscode.ThemeIcon(priorityIconId(priority)),
-        command: { command: 'ink.explorer.showOnlyPriority', title: 'Show Only Priority', arguments: [priority] },
+        command: { command: 'inkmark.explorer.showOnlyPriority', title: 'Show Only Priority', arguments: [priority] },
       })),
     },
   ];

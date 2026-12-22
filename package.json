@@ -1,6 +1,6 @@
 {
-  "name": "ink",
-  "displayName": "Ink",
+  "name": "inkmark",
+  "displayName": "Inkmark",
   "description": "A better way to work with code comments.",
   "version": "0.0.1",
   "publisher": "darealpsl",
@@ -28,166 +28,166 @@
   "contributes": {
     "commands": [
       {
-        "command": "ink.scanWorkspace",
+        "command": "inkmark.scanWorkspace",
         "title": "Scan Workspace Comments",
-        "category": "Ink",
+        "category": "Inkmark",
         "icon": "$(refresh)"
       },
       {
-        "command": "ink.nextAnnotation",
+        "command": "inkmark.nextAnnotation",
         "title": "Go to Next Annotation",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.previousAnnotation",
+        "command": "inkmark.previousAnnotation",
         "title": "Go to Previous Annotation",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.goToAnnotation",
+        "command": "inkmark.goToAnnotation",
         "title": "Go to Annotation...",
-        "category": "Ink",
+        "category": "Inkmark",
         "icon": "$(search)"
       },
       {
-        "command": "ink.openAnnotation",
+        "command": "inkmark.openAnnotation",
         "title": "Open Annotation",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.explorer.groupByFile",
+        "command": "inkmark.explorer.groupByFile",
         "title": "Group by File",
-        "category": "Ink",
+        "category": "Inkmark",
         "icon": "$(files)"
       },
       {
-        "command": "ink.explorer.groupByCategory",
+        "command": "inkmark.explorer.groupByCategory",
         "title": "Group by Category",
-        "category": "Ink",
+        "category": "Inkmark",
         "icon": "$(tag)"
       },
       {
-        "command": "ink.explorer.filter",
+        "command": "inkmark.explorer.filter",
         "title": "Filter Annotations...",
-        "category": "Ink",
+        "category": "Inkmark",
         "icon": "$(filter)"
       },
       {
-        "command": "ink.explorer.editFilter",
+        "command": "inkmark.explorer.editFilter",
         "title": "Filter Annotations... (Active)",
-        "category": "Ink",
+        "category": "Inkmark",
         "icon": "$(filter-filled)"
       },
       {
-        "command": "ink.explorer.clearFilter",
+        "command": "inkmark.explorer.clearFilter",
         "title": "Clear Filter",
-        "category": "Ink",
+        "category": "Inkmark",
         "icon": "$(clear-all)"
       },
       {
-        "command": "ink.explorer.showOnlyCategory",
+        "command": "inkmark.explorer.showOnlyCategory",
         "title": "Show Only Category",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.explorer.showOnlyPriority",
+        "command": "inkmark.explorer.showOnlyPriority",
         "title": "Show Only Priority",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.insertAnnotation",
+        "command": "inkmark.insertAnnotation",
         "title": "Insert Annotation...",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.insert.todo",
+        "command": "inkmark.insert.todo",
         "title": "Insert TODO",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.insert.fixme",
+        "command": "inkmark.insert.fixme",
         "title": "Insert FIXME",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.insert.bug",
+        "command": "inkmark.insert.bug",
         "title": "Insert BUG",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.insert.hack",
+        "command": "inkmark.insert.hack",
         "title": "Insert HACK",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.insert.warning",
+        "command": "inkmark.insert.warning",
         "title": "Insert WARNING",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.insert.note",
+        "command": "inkmark.insert.note",
         "title": "Insert NOTE",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.insertTemplate",
+        "command": "inkmark.insertTemplate",
         "title": "Insert Comment Template...",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.formatComments",
+        "command": "inkmark.formatComments",
         "title": "Format Comments",
-        "category": "Ink"
+        "category": "Inkmark"
       },
       {
-        "command": "ink.configureShortcuts",
+        "command": "inkmark.configureShortcuts",
         "title": "Configure Keyboard Shortcuts",
-        "category": "Ink"
+        "category": "Inkmark"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "ink",
-          "title": "Ink",
+          "id": "inkmark",
+          "title": "Inkmark",
           "icon": "media/ink.svg"
         }
       ]
     },
     "views": {
-      "ink": [
+      "inkmark": [
         {
-          "id": "ink.explorer",
+          "id": "inkmark.explorer",
           "name": "Comments",
           "icon": "media/ink.svg",
-          "contextualTitle": "Ink"
+          "contextualTitle": "Inkmark"
         },
         {
-          "id": "ink.overview",
+          "id": "inkmark.overview",
           "name": "Overview",
           "icon": "media/ink.svg",
-          "contextualTitle": "Ink"
+          "contextualTitle": "Inkmark"
         }
       ]
     },
     "viewsWelcome": [
       {
-        "view": "ink.explorer",
+        "view": "inkmark.explorer",
         "contents": "Open a folder to see the comments in your project.\n[Open Folder](command:workbench.action.files.openFolder)",
         "when": "workbenchState == empty"
       },
       {
-        "view": "ink.explorer",
-        "contents": "No annotations found yet. Comments such as `// TODO: write tests` or `# FIXME: handle errors` will appear here.\n[Scan Workspace](command:ink.scanWorkspace)",
-        "when": "workbenchState != empty && !ink.filterActive && !ink.scanning"
+        "view": "inkmark.explorer",
+        "contents": "No annotations found yet. Comments such as `// TODO: write tests` or `# FIXME: handle errors` will appear here.\n[Scan Workspace](command:inkmark.scanWorkspace)",
+        "when": "workbenchState != empty && !inkmark.filterActive && !inkmark.scanning"
       },
       {
-        "view": "ink.explorer",
-        "contents": "The filter hides every annotation.\n[Clear Filter](command:ink.explorer.clearFilter)",
-        "when": "workbenchState != empty && ink.filterActive"
+        "view": "inkmark.explorer",
+        "contents": "The filter hides every annotation.\n[Clear Filter](command:inkmark.explorer.clearFilter)",
+        "when": "workbenchState != empty && inkmark.filterActive"
       },
       {
-        "view": "ink.overview",
+        "view": "inkmark.overview",
         "contents": "Open a folder to see statistics about its comments.",
         "when": "workbenchState == empty"
       }
@@ -195,153 +195,153 @@
     "menus": {
       "view/title": [
         {
-          "command": "ink.goToAnnotation",
-          "when": "view == ink.explorer",
+          "command": "inkmark.goToAnnotation",
+          "when": "view == inkmark.explorer",
           "group": "navigation@1"
         },
         {
-          "command": "ink.explorer.filter",
-          "when": "view == ink.explorer && !ink.filterActive",
+          "command": "inkmark.explorer.filter",
+          "when": "view == inkmark.explorer && !inkmark.filterActive",
           "group": "navigation@2"
         },
         {
-          "command": "ink.explorer.editFilter",
-          "when": "view == ink.explorer && ink.filterActive",
+          "command": "inkmark.explorer.editFilter",
+          "when": "view == inkmark.explorer && inkmark.filterActive",
           "group": "navigation@2"
         },
         {
-          "command": "ink.explorer.groupByCategory",
-          "when": "view == ink.explorer && ink.groupBy != category",
+          "command": "inkmark.explorer.groupByCategory",
+          "when": "view == inkmark.explorer && inkmark.groupBy != category",
           "group": "navigation@3"
         },
         {
-          "command": "ink.explorer.groupByFile",
-          "when": "view == ink.explorer && ink.groupBy == category",
+          "command": "inkmark.explorer.groupByFile",
+          "when": "view == inkmark.explorer && inkmark.groupBy == category",
           "group": "navigation@3"
         },
         {
-          "command": "ink.scanWorkspace",
-          "when": "view == ink.explorer",
+          "command": "inkmark.scanWorkspace",
+          "when": "view == inkmark.explorer",
           "group": "navigation@4"
         },
         {
-          "command": "ink.explorer.clearFilter",
-          "when": "view == ink.explorer && ink.filterActive",
+          "command": "inkmark.explorer.clearFilter",
+          "when": "view == inkmark.explorer && inkmark.filterActive",
           "group": "filter"
         },
         {
-          "command": "ink.scanWorkspace",
-          "when": "view == ink.overview",
+          "command": "inkmark.scanWorkspace",
+          "when": "view == inkmark.overview",
           "group": "navigation"
         }
       ],
       "commandPalette": [
         {
-          "command": "ink.openAnnotation",
+          "command": "inkmark.openAnnotation",
           "when": "false"
         },
         {
-          "command": "ink.explorer.showOnlyCategory",
+          "command": "inkmark.explorer.showOnlyCategory",
           "when": "false"
         },
         {
-          "command": "ink.explorer.showOnlyPriority",
+          "command": "inkmark.explorer.showOnlyPriority",
           "when": "false"
         },
         {
-          "command": "ink.explorer.editFilter",
+          "command": "inkmark.explorer.editFilter",
           "when": "false"
         },
         {
-          "command": "ink.explorer.clearFilter",
-          "when": "ink.filterActive"
+          "command": "inkmark.explorer.clearFilter",
+          "when": "inkmark.filterActive"
         },
         {
-          "command": "ink.insertAnnotation",
+          "command": "inkmark.insertAnnotation",
           "when": "editorIsOpen && !editorReadonly"
         },
         {
-          "command": "ink.insert.todo",
+          "command": "inkmark.insert.todo",
           "when": "editorIsOpen && !editorReadonly"
         },
         {
-          "command": "ink.insert.fixme",
+          "command": "inkmark.insert.fixme",
           "when": "editorIsOpen && !editorReadonly"
         },
         {
-          "command": "ink.insert.bug",
+          "command": "inkmark.insert.bug",
           "when": "editorIsOpen && !editorReadonly"
         },
         {
-          "command": "ink.insert.hack",
+          "command": "inkmark.insert.hack",
           "when": "editorIsOpen && !editorReadonly"
         },
         {
-          "command": "ink.insert.warning",
+          "command": "inkmark.insert.warning",
           "when": "editorIsOpen && !editorReadonly"
         },
         {
-          "command": "ink.insert.note",
+          "command": "inkmark.insert.note",
           "when": "editorIsOpen && !editorReadonly"
         },
         {
-          "command": "ink.insertTemplate",
+          "command": "inkmark.insertTemplate",
           "when": "editorIsOpen && !editorReadonly"
         },
         {
-          "command": "ink.formatComments",
+          "command": "inkmark.formatComments",
           "when": "editorIsOpen && !editorReadonly"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "ink.insertAnnotation",
+        "command": "inkmark.insertAnnotation",
         "key": "ctrl+alt+k i",
         "mac": "cmd+alt+k i",
         "when": "editorTextFocus && !editorReadonly"
       },
       {
-        "command": "ink.insert.todo",
+        "command": "inkmark.insert.todo",
         "key": "ctrl+alt+k t",
         "mac": "cmd+alt+k t",
         "when": "editorTextFocus && !editorReadonly"
       },
       {
-        "command": "ink.insertTemplate",
+        "command": "inkmark.insertTemplate",
         "key": "ctrl+alt+k m",
         "mac": "cmd+alt+k m",
         "when": "editorTextFocus && !editorReadonly"
       },
       {
-        "command": "ink.formatComments",
+        "command": "inkmark.formatComments",
         "key": "ctrl+alt+k f",
         "mac": "cmd+alt+k f",
         "when": "editorTextFocus && !editorReadonly"
       },
       {
-        "command": "ink.nextAnnotation",
+        "command": "inkmark.nextAnnotation",
         "key": "ctrl+alt+k n",
         "mac": "cmd+alt+k n",
         "when": "editorTextFocus"
       },
       {
-        "command": "ink.previousAnnotation",
+        "command": "inkmark.previousAnnotation",
         "key": "ctrl+alt+k p",
         "mac": "cmd+alt+k p",
         "when": "editorTextFocus"
       },
       {
-        "command": "ink.goToAnnotation",
+        "command": "inkmark.goToAnnotation",
         "key": "ctrl+alt+k g",
         "mac": "cmd+alt+k g",
         "when": "!inKeybindings"
       }
     ],
     "configuration": {
-      "title": "Ink",
+      "title": "Inkmark",
       "properties": {
-        "ink.categories.disabled": {
+        "inkmark.categories.disabled": {
           "type": "array",
           "items": {
             "type": "string"
@@ -349,7 +349,7 @@
           "default": [],
           "markdownDescription": "Built-in comment categories to ignore, by id (for example `NOTE`)."
         },
-        "ink.categories.custom": {
+        "inkmark.categories.custom": {
           "type": "array",
           "default": [],
           "markdownDescription": "Additional comment categories. An entry whose `id` matches a built-in category changes only the fields it sets.",
@@ -393,10 +393,10 @@
             }
           }
         },
-        "ink.categories.priorities": {
+        "inkmark.categories.priorities": {
           "type": "object",
           "default": {},
-          "markdownDescription": "Priority per category id, for built-in and custom categories: `high`, `medium` or `low`. Takes precedence over `priority` in `#ink.categories.custom#`.",
+          "markdownDescription": "Priority per category id, for built-in and custom categories: `high`, `medium` or `low`. Takes precedence over `priority` in `#inkmark.categories.custom#`.",
           "properties": {
             "TODO": {
               "type": "string",
@@ -463,10 +463,10 @@
             "description": "Priority of a custom category."
           }
         },
-        "ink.categories.colors": {
+        "inkmark.categories.colors": {
           "type": "object",
           "default": {},
-          "markdownDescription": "Highlight color per category id, for built-in and custom categories, as `#rgb` or `#rrggbb`. Takes precedence over `color` in `#ink.categories.custom#`.",
+          "markdownDescription": "Highlight color per category id, for built-in and custom categories, as `#rgb` or `#rrggbb`. Takes precedence over `color` in `#inkmark.categories.custom#`.",
           "properties": {
             "TODO": {
               "type": "string",
@@ -519,17 +519,17 @@
             "description": "Color of a custom category."
           }
         },
-        "ink.categories.caseSensitive": {
+        "inkmark.categories.caseSensitive": {
           "type": "boolean",
           "default": false,
           "markdownDescription": "Only recognize keywords written exactly as configured. When disabled, other casings (for example `todo:`) are recognized only when followed by `:` or `(`."
         },
-        "ink.scan.onStartup": {
+        "inkmark.scan.onStartup": {
           "type": "boolean",
           "default": true,
           "description": "Scan the workspace for comments when the extension starts."
         },
-        "ink.scan.exclude": {
+        "inkmark.scan.exclude": {
           "type": "array",
           "items": {
             "type": "string"
@@ -550,34 +550,34 @@
           ],
           "markdownDescription": "Glob patterns, relative to the workspace folder, of files to skip. Patterns from `#files.exclude#` are also applied."
         },
-        "ink.scan.maxFileSize": {
+        "inkmark.scan.maxFileSize": {
           "type": "number",
           "default": 1048576,
           "minimum": 1,
           "description": "Files larger than this many bytes are not scanned."
         },
-        "ink.scan.maxFiles": {
+        "inkmark.scan.maxFiles": {
           "type": "number",
           "default": 20000,
           "minimum": 1,
           "description": "Maximum number of files included in a workspace scan."
         },
-        "ink.navigation.wrap": {
+        "inkmark.navigation.wrap": {
           "type": "boolean",
           "default": true,
           "description": "When there is no next (or previous) annotation, continue from the other end."
         },
-        "ink.navigation.acrossFiles": {
+        "inkmark.navigation.acrossFiles": {
           "type": "boolean",
           "default": false,
           "markdownDescription": "Let **Go to Next/Previous Annotation** continue into other files of the workspace instead of staying in the current file."
         },
-        "ink.highlight.enabled": {
+        "inkmark.highlight.enabled": {
           "type": "boolean",
           "default": true,
           "description": "Highlight annotations in the editor."
         },
-        "ink.highlight.scope": {
+        "inkmark.highlight.scope": {
           "type": "string",
           "enum": [
             "tag",
@@ -590,22 +590,22 @@
           "default": "tag",
           "description": "How much of an annotation is highlighted."
         },
-        "ink.highlight.bold": {
+        "inkmark.highlight.bold": {
           "type": "boolean",
           "default": true,
           "description": "Show highlighted tags in bold."
         },
-        "ink.highlight.background": {
+        "inkmark.highlight.background": {
           "type": "boolean",
           "default": true,
           "description": "Show a tinted background behind highlighted tags."
         },
-        "ink.highlight.overviewRuler": {
+        "inkmark.highlight.overviewRuler": {
           "type": "boolean",
           "default": true,
           "description": "Mark highlighted tags in the scrollbar."
         },
-        "ink.indicators.inline": {
+        "inkmark.indicators.inline": {
           "type": "string",
           "enum": [
             "off",
@@ -620,7 +620,7 @@
           "default": "high",
           "description": "Show the category and priority of an annotation at the end of its line."
         },
-        "ink.indicators.gutter": {
+        "inkmark.indicators.gutter": {
           "type": "string",
           "enum": [
             "off",
@@ -635,7 +635,7 @@
           "default": "all",
           "description": "Show a priority icon next to the line number of an annotation."
         },
-        "ink.templates.custom": {
+        "inkmark.templates.custom": {
           "type": "array",
           "default": [],
           "markdownDescription": "Additional comment templates. A template with the `name` of a built-in one replaces it. Comment markers are added for the language of the file.",
@@ -686,12 +686,12 @@
             ]
           }
         },
-        "ink.format.annotations": {
+        "inkmark.format.annotations": {
           "type": "boolean",
           "default": true,
           "markdownDescription": "When formatting comments, also write annotations as `TAG(owner): text`. For example, `TODO - fix this` becomes `TODO: fix this`."
         },
-        "ink.format.onSave": {
+        "inkmark.format.onSave": {
           "type": "boolean",
           "default": false,
           "description": "Format comments when a file is saved. Does not apply to delayed auto saves."

@@ -166,7 +166,7 @@ describe('renderTemplate', () => {
     assert.equal(renderTemplate({ body: ['src/**/*.ts', 'b */ c'] }, ts), '// src/**/*.ts\n// b */ c');
   });
 
-  it('renders built-in templates that Ink recognizes and does not reformat', () => {
+  it('renders built-in templates that Inkmark recognizes and does not reformat', () => {
     const expected: Record<string, string> = { Task: 'TODO', 'Bug Report': 'BUG', Workaround: 'HACK' };
     for (const template of DEFAULT_TEMPLATES) {
       const text = renderTemplate(template, ts).replace(/\$\{\d+:([^{}]*)\}/g, '$1');
@@ -213,7 +213,7 @@ describe('utility commands in the manifest', () => {
 
   it('has an insert command for every built-in category', () => {
     for (const { id } of DEFAULT_CATEGORIES) {
-      assert.ok(commands.has(`ink.insert.${id.toLowerCase()}`), id);
+      assert.ok(commands.has(`inkmark.insert.${id.toLowerCase()}`), id);
     }
   });
 

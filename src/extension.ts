@@ -14,7 +14,7 @@ import { OverviewView } from './ui/overview';
 import { WorkspaceScanner } from './workspace/scanner';
 
 /** Public API returned from `activate`, for tests and future features. */
-export interface InkApi {
+export interface InkmarkApi {
   index: CommentIndex;
   scanner: WorkspaceScanner;
   state: ExplorerState;
@@ -22,8 +22,8 @@ export interface InkApi {
   overview: OverviewView;
 }
 
-export function activate(context: vscode.ExtensionContext): InkApi {
-  const log = vscode.window.createOutputChannel('Ink', { log: true });
+export function activate(context: vscode.ExtensionContext): InkmarkApi {
+  const log = vscode.window.createOutputChannel('Inkmark', { log: true });
   const index = new CommentIndex();
   const scanner = new WorkspaceScanner(index, log);
   const state = new ExplorerState(context.workspaceState);
@@ -36,11 +36,11 @@ export function activate(context: vscode.ExtensionContext): InkApi {
     overview,
     new EditorDecorator(scanner, context.extensionUri),
     scanner.onDidChangeScanning((scanning) => {
-      void vscode.commands.executeCommand('setContext', 'ink.scanning', scanning);
+      void vscode.commands.executeCommand('setContext', 'inkmark.scanning', scanning);
     }),
     ...registerCommands(index, scanner, state),
     ...registerEditingCommands(scanner),
-    vscode.commands.registerCommand('ink.scanWorkspace', () => scanWithProgress(scanner, index, log)),
+    vscode.commands.registerCommand('inkmark.scanWorkspace', () => scanWithProgress(scanner, index, log)),
   );
 
   scanner.start();
@@ -57,7 +57,7 @@ export function deactivate(): void {
 
 async function scanWithProgress(scanner: WorkspaceScanner, index: CommentIndex, log: vscode.LogOutputChannel) {
   const result = await vscode.window.withProgress(
-    { location: vscode.ProgressLocation.Window, title: 'Ink: Scanning comments' },
+    { location: vscode.ProgressLocation.Window, title: 'Inkmark: Scanning comments' },
     () => scanner.scanWorkspace(),
   );
   if (!result.cancelled) {
